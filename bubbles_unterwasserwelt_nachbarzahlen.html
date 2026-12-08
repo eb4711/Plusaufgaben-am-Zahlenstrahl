@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Bubbles Unterwasserwelt - Nachbarzahlen</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Andika (Letters) & Mali (Digits 0-9 with primary school open '4') -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Andika:ital,wght@0,400;0,700;1,400;1,700&family=Mali:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- Canvas-Confetti library for celebration effects -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* Targeted Unicode-Range Font Mapping: Mali strictly for digits (U+0030-0039), Andika for all letters */
+        @font-face {
+            font-family: 'MaliDigits';
+            src: local('Mali Bold'), local('Mali-Bold'), local('Mali SemiBold'), local('Mali');
+            unicode-range: U+0030-0039;
+        }
+
+        * {
+            font-family: 'MaliDigits', 'Mali', 'Andika', sans-serif;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        /* Explicit font assignments for letters vs. digits */
+        body, button, input, h1, h2, h3, p, span, div {
+            font-family: 'Andika', sans-serif;
+        }
+
+        .font-digits {
+            font-family: 'Mali', cursive, sans-serif !important;
+            font-weight: 700;
+        }
+
+        /* Default ocean background */
+        .bg-ocean-main {
+            background: linear-gradient(180deg, #e0f2fe 0%, #7dd3fc 50%, #38bdf8 100%);
+            background-attachment: fixed;
+        }
+
+        /* 3 DISTINCT TASK SCREEN COLOR GRADIENTS */
+        /* Mode 1: Light Blue */
+        .bg-mode-1 {
+            background: linear-gradient(135deg, #e0f2fe 0%, #dbeafe 50%, #bae6fd 100%);
+        }
+
+        /* Mode 2: Turquoise */
+        .bg-mode-2 {
+            background: linear-gradient(135deg, #ccfbf1 0%, #cffafe 50%, #99f6e4 100%);
+        }
+
+        /* Mode 3: Light Purple */
+        .bg-mode-3 {
+            background: linear-gradient(135deg, #f3e8ff 0%, #e0e7ff 50%, #fae8ff 100%);
+        }
+
+        /* PHOTOREALISTIC LEVEL PATH BACKGROUNDS (Bright & Vibrant with light readability overlay) */
+        /* Mode 1: Colorful Coral Reef */
+        .path-bg-mode-1 {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.22)),
+                              url('https://images.unsplash.com/photo-1546026423-cc4642628d2b?auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Mode 2: School of Fish in Bright Sea */
+        .path-bg-mode-2 {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.22)),
+                              url('https://images.unsplash.com/photo-1522069169874-c58ec4b76be5?auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Mode 3: Starfish on Bright Ocean Floor */
+        .path-bg-mode-3 {
+            background-image: linear-gradient(rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.22)),
+                              url('https://images.unsplash.com/photo-1551244072-5d12893278ab?auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+
+        @keyframes float-gentle {
+            0% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-7px) rotate(2.5deg); }
+            100% { transform: translateY(0px) rotate(0deg); }
+        }
+
+        @keyframes shake-err {
+            0% { transform: translateX(0); }
+            20% { transform: translateX(-10px); }
+            40% { transform: translateX(10px); }
+            60% { transform: translateX(-10px); }
+            80% { transform: translateX(10px); }
+            100% { transform: translateX(0); }
+        }
+
+        .animate-float {
+            animation: float-gentle 3.2s infinite ease-in-out;
+        }
+
+        .animate-shake {
+            animation: shake-err 0.4s ease-in-out;
+        }
+
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body id="appBody" class="bg-ocean-main text-slate-800 min-h-screen flex flex-col justify-between transition-colors duration-500">
+
+    <!-- TOP NAVIGATION HEADER: OCEAN BLUE -->
+    <header class="bg-gradient-to-r from-blue-800 via-sky-700 to-blue-800 border-b-4 border-sky-400 p-2 sm:p-3 sticky top-0 z-40 shadow-lg">
+        <div class="max-w-4xl mx-auto flex justify-between items-center gap-2">
+
+            <!-- Left Navigation Controls: Home (Stage Selection), Path Button (Current Stage Levels), Close/Cross (Start Screen) -->
+            <div class="flex items-center space-x-2">
+                <!-- House Button: Opens Stage/Mode Selection directly -->
+                <button id="homeBtn" class="flex items-center justify-center text-2xl sm:text-3xl bg-amber-300 hover:bg-amber-200 transition-transform active:scale-90 p-2 sm:p-2.5 rounded-2xl border-2 border-amber-400 shadow-md" title="Stufenauswahl">
+                    <span>🏠</span>
+                </button>
+
+                <!-- Level Path Button: Returns to path map within the active stage -->
+                <button id="navPathBtn" class="flex items-center justify-center text-2xl sm:text-3xl bg-sky-600 hover:bg-sky-500 text-white transition-transform active:scale-90 p-2 sm:p-2.5 rounded-2xl border-2 border-sky-300 shadow-md" title="Levelauswahl">
+                    <span>🗺️</span>
+                </button>
+
+                <!-- Close / Cross Button: Returns directly to Start Screen -->
+                <button id="closeToStartBtn" class="flex items-center justify-center text-xl sm:text-2xl font-bold bg-rose-500 hover:bg-rose-400 text-white transition-transform active:scale-90 p-2 sm:p-2.5 rounded-2xl border-2 border-rose-300 shadow-md leading-none w-11 h-11 sm:w-12 sm:h-12" title="Startbildschirm">
+                    <span>✕</span>
+                </button>
+            </div>
+
+            <!-- Score Badge -->
+            <div id="scoreBadge" class="flex items-center space-x-2 bg-amber-300 border-2 border-amber-400 px-3 sm:px-4 py-1.5 rounded-full shadow-md">
+                <span class="text-xl sm:text-2xl animate-float">⭐</span>
+                <span id="scoreText" class="font-digits text-amber-950 text-xl sm:text-3xl drop-shadow-sm">0</span>
+            </div>
+
+            <!-- Right Controls: Save Menu, Trophies & Mute Toggle -->
+            <div class="flex items-center space-x-1.5 sm:space-x-2.5">
+                <button id="openSaveMenuBtn" class="p-2 sm:p-2.5 rounded-2xl bg-sky-600 border-2 border-sky-400 text-xl sm:text-2xl hover:bg-sky-500 transition-transform active:scale-95 shadow-sm text-white" title="Unterwasserwelt">
+                    <span>💾</span>
+                </button>
+
+                <button id="trophyModalBtn" class="relative p-2 sm:p-2.5 rounded-2xl bg-sky-600 border-2 border-sky-400 text-xl sm:text-2xl hover:bg-sky-500 transition-transform active:scale-95 shadow-sm text-white" title="Trophäen">
+                    🏆
+                    <span id="trophyCountBadge" class="font-digits absolute -top-1.5 -right-1.5 bg-amber-400 text-amber-950 text-xs w-5 h-5 rounded-full flex items-center justify-center border border-white shadow">0</span>
+                </button>
+
+                <button id="muteBtn" class="p-2 sm:p-2.5 rounded-2xl bg-sky-600 border-2 border-sky-400 text-xl sm:text-2xl hover:bg-sky-500 transition-transform active:scale-95 shadow-sm text-white" title="Ton an/aus">
+                    <span id="muteIcon">🔊</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="flex-grow flex flex-col justify-center items-center p-3 sm:p-6 max-w-4xl w-full mx-auto relative">
+
+        <!-- ========================================== -->
+        <!-- SCREEN 1: START SCREEN                     -->
+        <!-- ========================================== -->
+        <section id="startScreen" class="w-full flex flex-col md:flex-row items-center justify-between gap-6 my-auto py-4 px-2">
+
+            <!-- Left Side: Mascot & Title -->
+            <div class="flex flex-col items-center md:items-start text-center md:text-left space-y-4 flex-1">
+                <div class="text-8xl sm:text-9xl animate-float filter drop-shadow-xl">🐠</div>
+                <h1 class="text-3xl sm:text-5xl font-bold text-slate-900 leading-tight drop-shadow-sm">
+                    Bubbles Unterwasserwelt - Nachbarzahlen
+                </h1>
+            </div>
+
+            <!-- Right Side: Prominent Start Button & Save Code Loader -->
+            <div class="flex flex-col items-center space-y-5 w-full max-w-xs">
+                <button id="startPlayBtn" class="w-full py-5 px-8 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 hover:from-amber-300 hover:to-yellow-200 text-amber-950 font-bold text-3xl rounded-3xl shadow-xl border-b-4 border-amber-600 transition-transform active:scale-95 flex items-center justify-center space-x-3">
+                    <span>Los geht's!</span>
+                    <span class="text-4xl">🌊</span>
+                </button>
+
+                <!-- Save Code Loader -->
+                <div class="bg-white/90 border-2 border-sky-300 p-4 rounded-3xl w-full space-y-2 shadow-lg backdrop-blur-sm">
+                    <label class="block text-xs font-bold text-slate-700 text-center">Spielstand laden (Code):</label>
+                    <div class="flex space-x-2">
+                        <input type="text" id="codeInput" placeholder="B-1000" class="font-digits w-full bg-slate-50 border-2 border-sky-300 rounded-xl px-3 py-2 text-center text-amber-800 uppercase placeholder-slate-400 focus:outline-none focus:border-amber-400 text-lg">
+                        <button id="loadCodeBtn" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-4 py-2 rounded-xl transition-all shadow active:scale-95 border-b-2 border-amber-600">
+                            Laden
+                        </button>
+                    </div>
+                    <p id="codeErrorMsg" class="hidden text-xs font-bold text-rose-600 text-center pt-1">Ungültiger Code (z. B. B-1000)</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SCREEN 2: STAGE / MODE SELECTION (Questions & Large Icons)  -->
+        <!-- ========================================================= -->
+        <section id="modeSelectScreen" class="w-full hidden flex-col items-center space-y-5 py-2">
+            <div class="w-full max-w-lg text-center bg-white/90 border-2 border-sky-300 px-4 py-3 rounded-2xl shadow-md">
+                <h2 class="text-2xl font-bold text-slate-900">Wähle deine Übung 🐠</h2>
+            </div>
+
+            <div class="w-full grid grid-cols-1 gap-4 max-w-lg">
+                <!-- Mode 1: Light Blue Theme -->
+                <button id="mode1Btn" class="bg-gradient-to-r from-sky-100 via-blue-100 to-sky-200 hover:from-sky-50 hover:to-blue-100 text-slate-950 p-5 rounded-3xl border-4 border-sky-300 shadow-lg transition-transform active:scale-95 flex items-center justify-between text-left">
+                    <div class="pr-3">
+                        <div class="text-xl sm:text-2xl font-bold text-sky-950">Welche Zahl fehlt?</div>
+                    </div>
+                    <span class="text-6xl sm:text-7xl filter drop-shadow">🔍</span>
+                </button>
+
+                <!-- Mode 2: Turquoise Theme -->
+                <button id="mode2Btn" class="bg-gradient-to-r from-teal-100 via-cyan-100 to-teal-200 hover:from-teal-50 hover:to-cyan-100 text-slate-950 p-5 rounded-3xl border-4 border-teal-300 shadow-lg transition-transform active:scale-95 flex items-center justify-between text-left">
+                    <div class="pr-3">
+                        <div class="text-xl sm:text-2xl font-bold text-teal-950">Welche Zahl kommt danach? Zähle vorwärts.</div>
+                    </div>
+                    <span class="text-6xl sm:text-7xl filter drop-shadow">➡️</span>
+                </button>
+
+                <!-- Mode 3: Light Purple Theme -->
+                <button id="mode3Btn" class="bg-gradient-to-r from-purple-100 via-indigo-100 to-fuchsia-100 hover:from-purple-50 hover:to-fuchsia-50 text-slate-950 p-5 rounded-3xl border-4 border-purple-300 shadow-lg transition-transform active:scale-95 flex items-center justify-between text-left">
+                    <div class="pr-3">
+                        <div class="text-xl sm:text-2xl font-bold text-purple-950">Welche Zahl kommt davor? Zähle rückwärts.</div>
+                    </div>
+                    <span class="text-6xl sm:text-7xl filter drop-shadow">⬅️</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SCREEN 3: LEVEL PATH MAP WITH PHOTOREALISTIC BACKGROUNDS  -->
+        <!-- ========================================================= -->
+        <section id="pathMapScreen" class="w-full hidden flex-col items-center space-y-4 py-2">
+            <div class="w-full flex justify-between items-center bg-white/95 px-4 py-2.5 rounded-2xl border-2 border-sky-300 shadow-md">
+                <button id="backToModesBtn" class="bg-sky-100 hover:bg-sky-200 border border-sky-300 font-bold px-3.5 py-1.5 rounded-xl text-slate-800 text-sm active:scale-95">
+                    ⬅️ Übungen
+                </button>
+                <div id="pathTitleText" class="font-bold text-slate-900 text-base sm:text-lg text-right">
+                    Unterwasser-Weg
+                </div>
+            </div>
+
+            <!-- Path Canvas Container with Stage-Specific Photorealistic Background -->
+            <div id="pathCanvasContainer" class="w-full border-4 border-white/90 rounded-3xl p-6 shadow-2xl flex flex-col items-center justify-center relative min-h-[420px] overflow-hidden">
+
+                <div class="text-xs sm:text-sm text-slate-900 font-bold mb-4 bg-amber-300/95 px-4 py-1.5 rounded-full border-2 border-amber-400 shadow-md backdrop-blur-sm z-10">
+                    Tippe auf ein freies Level! 🐠🫧
+                </div>
+
+                <!-- Curved Level Path Nodes Container -->
+                <div id="levelNodesPath" class="w-full flex flex-col items-center space-y-6 max-w-md my-auto py-4 z-10">
+                    <!-- Dynamic level nodes rendered here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================== -->
+        <!-- SCREEN 4: GAMEPLAY TASK STAGE                            -->
+        <!-- ======================================================== -->
+        <section id="taskScreen" class="w-full hidden flex-col items-center space-y-4 pt-1">
+
+            <!-- Header Bar -->
+            <div id="taskTopBar" class="w-full flex justify-between items-center bg-white/90 px-3 py-2 rounded-2xl border-2 border-sky-300 text-sm shadow-md">
+
+                <!-- AUDIO BUTTON (LEFT SIDE): SOLID YELLOW BORDER, TRANSPARENT FILL, NO PULSE -->
+                <button id="readStoryBtn" class="flex items-center justify-center p-2.5 rounded-2xl bg-transparent border-4 border-amber-300 text-2xl active:scale-95 transition-transform" title="Aufgabe vorlesen">
+                    <span>🔊</span>
+                </button>
+
+                <!-- Progress Info -->
+                <div class="flex flex-col items-center space-y-1">
+                    <div class="text-slate-900 font-bold text-base sm:text-lg">
+                        Level <span id="levelNumDisplay" class="font-digits">1</span> (<span id="taskStepDisplay" class="font-digits">1/6</span>)
+                    </div>
+                    <div class="flex space-x-1.5" id="taskProgressDots">
+                        <!-- Dots rendered dynamically -->
+                    </div>
+                </div>
+
+                <!-- Back to Path Map (Current Stage) -->
+                <button id="backToPathBtn" class="text-xs sm:text-sm font-bold text-slate-800 hover:text-slate-950 bg-sky-100 px-3 py-2 rounded-xl border border-sky-300 shadow active:scale-95">
+                    Weg 🗺️
+                </button>
+            </div>
+
+            <!-- Task Main Display Card -->
+            <div id="taskCard" class="w-full rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center text-center shadow-xl min-h-[200px] space-y-4 relative overflow-hidden bg-white/95 border-4 border-sky-300">
+                <div class="absolute top-2 right-3 text-3xl opacity-20 select-none">🫧</div>
+                <div class="absolute bottom-2 left-3 text-3xl opacity-20 select-none">🪸</div>
+
+                <h3 id="taskTitleText" class="text-xl sm:text-2xl font-bold text-slate-900 z-10">
+                    Welche Zahl fehlt?
+                </h3>
+
+                <!-- Sequence Display Box -->
+                <div id="sequenceContainer" class="flex items-center justify-center flex-wrap gap-2 sm:gap-3 py-2 z-10">
+                    <!-- Numbers rendered dynamically with .font-digits -->
+                </div>
+            </div>
+
+            <!-- ANSWER CHOICES GRID: ALL DIGITS 0 TO 10 -->
+            <div class="w-full flex flex-col items-center space-y-2 pt-1">
+                <p class="text-xs sm:text-sm font-bold text-slate-800">Tippe die richtige Zahl an:</p>
+
+                <div id="digitGrid" class="w-full grid grid-cols-4 sm:grid-cols-6 gap-2.5 sm:gap-3">
+                    <!-- Buttons for 0 to 10 rendered here with .font-digits -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER: CURRENT SAVE CODE DISPLAY -->
+    <footer class="bg-white/90 text-slate-700 text-xs py-2 px-4 text-center border-t border-sky-300 backdrop-blur-md flex justify-center items-center space-x-2">
+        <span>Dein Code:</span>
+        <span id="currentCodeText" class="font-digits text-amber-600 select-all text-sm">B-1000</span>
+        <button id="footerCopyBtn" class="bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-bold px-2.5 py-1 rounded-lg border border-amber-300 ml-1 active:scale-95 transition-transform" title="Code kopieren">
+            📋 Kopieren
+        </button>
+    </footer>
+
+    <!-- MODAL 1: GOLDEN SCHATZKISTE -->
+    <div id="chestModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-md hidden items-center justify-center z-50 p-4">
+        <div class="bg-gradient-to-b from-sky-100 to-amber-50 border-4 border-amber-400 rounded-3xl p-6 max-w-sm w-full flex flex-col items-center text-center space-y-4 shadow-2xl relative">
+            <h2 id="chestModalTitle" class="text-2xl sm:text-3xl font-bold text-slate-900">
+                Level <span id="chestLevelNum" class="font-digits">1</span> geschafft! 🎉
+            </h2>
+            <p class="text-slate-700 font-bold text-sm">Öffne deine Schatzkiste am Meeresgrund:</p>
+
+            <button id="openChestBtn" class="text-8xl my-3 hover:scale-110 transition-transform active:scale-95 focus:outline-none filter drop-shadow-xl">
+                🎁
+            </button>
+
+            <div id="trophyResult" class="hidden flex-col items-center space-y-3 bg-amber-100/90 border-2 border-amber-400 p-4 rounded-2xl w-full shadow-inner">
+                <span id="revealedTrophyIcon" class="text-6xl animate-float">🏆</span>
+                <span id="revealedTrophyTitle" class="text-xl font-bold text-slate-900">Neuer Pokal!</span>
+                <p id="revealedTrophyDesc" class="text-xs text-slate-700 font-bold">Trophäe erhalten</p>
+
+                <div class="w-full bg-white border border-amber-300 rounded-xl p-2.5 mt-2 flex justify-between items-center space-x-2">
+                    <div class="text-left">
+                        <div class="text-[10px] text-slate-500 font-bold uppercase">Speicher-Code:</div>
+                        <div id="chestSaveCode" class="font-digits text-lg text-amber-600">B-1000</div>
+                    </div>
+                    <button id="chestCopyCodeBtn" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs px-3 py-2 rounded-lg transition-transform active:scale-95 flex items-center space-x-1 shadow">
+                        <span>📋</span>
+                        <span id="chestCopyBtnText">Code kopieren</span>
+                    </button>
+                </div>
+            </div>
+
+            <button id="closeChestBtn" class="hidden w-full py-3.5 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-lg rounded-2xl shadow-lg transition-all border-b-4 border-amber-600 active:scale-95">
+                Nächstes Level ▶
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL 2: SAVE / CODE MODAL ("Unterwasserwelt") -->
+    <div id="saveModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-md hidden items-center justify-center z-50 p-4">
+        <div class="bg-gradient-to-b from-sky-100 to-amber-50 border-4 border-amber-400 rounded-3xl p-6 max-w-sm w-full flex flex-col items-center text-center space-y-4 shadow-2xl relative">
+            <h2 class="text-3xl font-bold text-slate-900">Unterwasserwelt 🌊</h2>
+            <p class="text-slate-700 text-sm font-bold">Speichere deinen Code, um später genau hier weiterzuspielen:</p>
+
+            <div class="bg-white border-2 border-amber-400 px-4 py-3 rounded-2xl shadow-inner w-full flex justify-between items-center">
+                <span id="modalSaveCode" class="font-digits text-2xl text-amber-600 tracking-wider">B-1000</span>
+                <button id="modalCopyCodeBtn" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs px-3 py-2 rounded-xl active:scale-95 transition-transform flex items-center space-x-1 shadow">
+                    <span>📋</span>
+                    <span id="modalCopyBtnText">Code kopieren</span>
+                </button>
+            </div>
+
+            <div class="w-full flex flex-col space-y-2.5 pt-2">
+                <button id="closeSaveModalBtn" class="w-full py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-base rounded-2xl shadow active:scale-95 border-b-4 border-amber-600">
+                    Weiter spielen ▶
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: TROPHY GALLERY -->
+    <div id="trophyGalleryModal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-md hidden items-center justify-center z-50 p-4">
+        <div class="bg-gradient-to-b from-sky-50 to-amber-50 border-4 border-sky-300 rounded-3xl p-5 max-w-md w-full flex flex-col items-center text-center space-y-4 shadow-2xl relative max-h-[85vh]">
+            <div class="flex justify-between items-center w-full border-b border-sky-200 pb-3">
+                <h2 class="text-2xl font-bold text-slate-900 flex items-center space-x-2">
+                    <span>🏆</span>
+                    <span>Deine Trophäen</span>
+                </h2>
+                <button id="closeGalleryBtn" class="text-slate-400 hover:text-slate-800 text-3xl font-bold px-2">✕</button>
+            </div>
+
+            <div id="trophyListGrid" class="grid grid-cols-2 gap-3 w-full overflow-y-auto no-scrollbar p-1">
+                <!-- Trophies dynamically rendered -->
+            </div>
+        </div>
+    </div>
+
+    <!-- APPLICATION LOGIC -->
+    <script>
+        // APP STATE
+        const gameState = {
+            score: 0,
+            currentMode: 1, // 1, 2, or 3
+            modeLevels: { 1: 1, 2: 1, 3: 1 }, // Unlocked max level per mode
+            completedStars: { 1: {}, 2: {}, 3: {} }, // Stars earned per level
+            selectedLevel: 1,
+            taskIndexInLevel: 0,
+            levelPointsEarned: 0,
+            attemptCount: 0,
+            isMuted: false,
+            unlockedTrophies: [],
+            currentTask: null,
+            tasksPerLevel: 6,
+            isProcessingAnswer: false
+        };
+
+        const trophyPool = [
+            { id: "b1", title: "Korallen-Entdecker", icon: "🪸", desc: "Erste Zahlenreihe gelöst" },
+            { id: "b2", title: "Delfin-Schwimmer", icon: "🐬", desc: "Blitzschnell vorwärts gezählt" },
+            { id: "b3", title: "Krake-Rückwärts", icon: "🐙", desc: "Meister im Rückwärtszählen" },
+            { id: "b4", title: "Perlen-Taucher", icon: "🦪", desc: "Schatz im Riff gefunden" },
+            { id: "b5", title: "Seestern-Freund", icon: "⭐", desc: "Seestern am Meeresgrund besucht" },
+            { id: "b6", title: "Ozean-Kapitän", icon: "🐠", desc: "Alle Zahlen von 0 bis 10 gemeistert" }
+        ];
+
+        // SPEECH SYNTHESIS (de-DE)
+        const synth = window.speechSynthesis;
+
+        function speakText(text) {
+            if (gameState.isMuted || !synth) return;
+            synth.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'de-DE';
+            utterance.rate = 0.88;
+            synth.speak(utterance);
+        }
+
+        // German number pronunciation helper for natural speech output
+        function formatNumberForSpeech(num, isIndefiniteArticle = false) {
+            if (num === 1 && isIndefiniteArticle) return "ein";
+            const words = {
+                0: "null",
+                1: "eins",
+                2: "zwei",
+                3: "drei",
+                4: "vier",
+                5: "fünf",
+                6: "sechs",
+                7: "sieben",
+                8: "acht",
+                9: "neun",
+                10: "zehn"
+            };
+            return words[num] || String(num);
+        }
+
+        // SAVE / LOAD CODE SYSTEM
+        function getSaveCode() {
+            const levelSum = gameState.modeLevels[1] + gameState.modeLevels[2] + gameState.modeLevels[3];
+            const scorePart = Math.min(99, Math.floor(gameState.score / 10));
+            const codeVal = (gameState.currentMode * 10000) + (levelSum * 100) + scorePart;
+            return `B-${codeVal}`;
+        }
+
+        function updateCodeDisplay() {
+            const code = getSaveCode();
+            document.getElementById('currentCodeText').innerText = code;
+            document.getElementById('modalSaveCode').innerText = code;
+            document.getElementById('chestSaveCode').innerText = code;
+        }
+
+        function copyCodeToClipboard(btnLabelElement) {
+            const code = getSaveCode();
+            const tempInput = document.createElement('input');
+            tempInput.value = code;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                if (btnLabelElement) {
+                    const origText = btnLabelElement.innerText;
+                    btnLabelElement.innerText = "Kopiert! ✓";
+                    setTimeout(() => {
+                        btnLabelElement.innerText = origText;
+                    }, 1500);
+                }
+            } catch (err) {
+                console.error("Copy failed", err);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        function loadFromCode(codeStr) {
+            if (!codeStr) return false;
+            const cleanStr = codeStr.toUpperCase().replace("B-", "").trim();
+            const num = parseInt(cleanStr, 10);
+            if (isNaN(num) || num < 10000) return false;
+
+            const mode = Math.min(3, Math.max(1, Math.floor(num / 10000)));
+            const levelSum = Math.floor((num % 10000) / 100);
+            const scr = num % 100;
+
+            gameState.currentMode = mode;
+            gameState.score = scr * 10;
+            const lvlVal = Math.max(1, Math.floor(levelSum / 3));
+            gameState.modeLevels = { 1: lvlVal, 2: lvlVal, 3: lvlVal };
+            gameState.unlockedTrophies = trophyPool.slice(0, Math.min(Math.floor(levelSum / 2), trophyPool.length));
+
+            updateUI();
+            return true;
+        }
+
+        // DOM ELEMENTS
+        const appBody = document.getElementById('appBody');
+        const startScreen = document.getElementById('startScreen');
+        const modeSelectScreen = document.getElementById('modeSelectScreen');
+        const pathMapScreen = document.getElementById('pathMapScreen');
+        const taskScreen = document.getElementById('taskScreen');
+        const chestModal = document.getElementById('chestModal');
+        const saveModal = document.getElementById('saveModal');
+        const trophyGalleryModal = document.getElementById('trophyGalleryModal');
+
+        const muteBtn = document.getElementById('muteBtn');
+        const muteIcon = document.getElementById('muteIcon');
+        const scoreText = document.getElementById('scoreText');
+        const trophyCountBadge = document.getElementById('trophyCountBadge');
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setupEventListeners();
+            updateUI();
+        });
+
+        function setupEventListeners() {
+            document.getElementById('startPlayBtn').addEventListener('click', () => {
+                showScreen(modeSelectScreen);
+            });
+
+            // Mode Selection Buttons
+            document.getElementById('mode1Btn').addEventListener('click', () => openModePath(1));
+            document.getElementById('mode2Btn').addEventListener('click', () => openModePath(2));
+            document.getElementById('mode3Btn').addEventListener('click', () => openModePath(3));
+
+            document.getElementById('backToModesBtn').addEventListener('click', () => {
+                showScreen(modeSelectScreen);
+            });
+
+            // Path Map button in Top Header (stays in current stage/mode)
+            document.getElementById('navPathBtn').addEventListener('click', () => {
+                if (synth) synth.cancel();
+                openModePath(gameState.currentMode);
+            });
+
+            // Path Map button on Task Screen (stays in current stage/mode)
+            document.getElementById('backToPathBtn').addEventListener('click', () => {
+                if (synth) synth.cancel();
+                showScreen(pathMapScreen);
+                renderPathMap();
+            });
+
+            // House Button: Opens Stage/Mode Selection directly
+            document.getElementById('homeBtn').addEventListener('click', () => {
+                if (synth) synth.cancel();
+                showScreen(modeSelectScreen);
+            });
+
+            // Close / Cross Button: Returns directly to Start Screen
+            document.getElementById('closeToStartBtn').addEventListener('click', () => {
+                if (synth) synth.cancel();
+                showScreen(startScreen);
+            });
+
+            // Save Modal trigger
+            document.getElementById('openSaveMenuBtn').addEventListener('click', () => {
+                updateCodeDisplay();
+                saveModal.classList.remove('hidden');
+                saveModal.classList.add('flex');
+            });
+
+            document.getElementById('closeSaveModalBtn').addEventListener('click', () => {
+                saveModal.classList.add('hidden');
+                saveModal.classList.remove('flex');
+            });
+
+            // Copy buttons
+            document.getElementById('modalCopyCodeBtn').addEventListener('click', () => {
+                copyCodeToClipboard(document.getElementById('modalCopyBtnText'));
+            });
+            document.getElementById('chestCopyCodeBtn').addEventListener('click', () => {
+                copyCodeToClipboard(document.getElementById('chestCopyBtnText'));
+            });
+            document.getElementById('footerCopyBtn').addEventListener('click', () => {
+                copyCodeToClipboard(document.getElementById('footerCopyBtn'));
+            });
+
+            // Mute Button
+            muteBtn.addEventListener('click', () => {
+                gameState.isMuted = !gameState.isMuted;
+                muteIcon.innerText = gameState.isMuted ? '🔇' : '🔊';
+                if (gameState.isMuted && synth) synth.cancel();
+            });
+
+            // Load Code
+            document.getElementById('loadCodeBtn').addEventListener('click', () => {
+                const val = document.getElementById('codeInput').value.trim();
+                const errMsg = document.getElementById('codeErrorMsg');
+                if (loadFromCode(val)) {
+                    errMsg.classList.add('hidden');
+                    showScreen(modeSelectScreen);
+                } else {
+                    errMsg.classList.remove('hidden');
+                }
+            });
+
+            // Audio / Read-Aloud Button
+            document.getElementById('readStoryBtn').addEventListener('click', () => {
+                if (gameState.currentTask) {
+                    speakText(gameState.currentTask.speechText);
+                }
+            });
+
+            // Trophy Gallery
+            document.getElementById('trophyModalBtn').addEventListener('click', openTrophyGallery);
+            document.getElementById('closeGalleryBtn').addEventListener('click', () => {
+                trophyGalleryModal.classList.add('hidden');
+                trophyGalleryModal.classList.remove('flex');
+            });
+
+            // Chest Modal
+            document.getElementById('openChestBtn').addEventListener('click', openChest);
+            document.getElementById('closeChestBtn').addEventListener('click', () => {
+                chestModal.classList.add('hidden');
+                chestModal.classList.remove('flex');
+                if (gameState.selectedLevel >= gameState.modeLevels[gameState.currentMode]) {
+                    gameState.modeLevels[gameState.currentMode]++;
+                }
+                showScreen(pathMapScreen);
+                renderPathMap();
+            });
+        }
+
+        function showScreen(screen) {
+            [startScreen, modeSelectScreen, pathMapScreen, taskScreen].forEach(s => {
+                s.classList.add('hidden');
+                s.classList.remove('flex');
+            });
+
+            // Apply distinct task screen backgrounds & matching card borders
+            appBody.className = "text-slate-800 min-h-screen flex flex-col justify-between transition-colors duration-500 ";
+            const taskCard = document.getElementById('taskCard');
+            const taskTopBar = document.getElementById('taskTopBar');
+
+            if (screen === taskScreen) {
+                if (gameState.currentMode === 1) {
+                    appBody.classList.add('bg-mode-1');
+                    taskCard.className = "w-full border-4 border-sky-300 rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center text-center shadow-xl min-h-[200px] space-y-4 relative overflow-hidden bg-white/95";
+                    taskTopBar.className = "w-full flex justify-between items-center bg-white/90 px-3 py-2 rounded-2xl border-2 border-sky-300 text-sm shadow-md";
+                } else if (gameState.currentMode === 2) {
+                    appBody.classList.add('bg-mode-2');
+                    taskCard.className = "w-full border-4 border-teal-300 rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center text-center shadow-xl min-h-[200px] space-y-4 relative overflow-hidden bg-white/95";
+                    taskTopBar.className = "w-full flex justify-between items-center bg-white/90 px-3 py-2 rounded-2xl border-2 border-teal-300 text-sm shadow-md";
+                } else {
+                    appBody.classList.add('bg-mode-3');
+                    taskCard.className = "w-full border-4 border-purple-300 rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center text-center shadow-xl min-h-[200px] space-y-4 relative overflow-hidden bg-white/95";
+                    taskTopBar.className = "w-full flex justify-between items-center bg-white/90 px-3 py-2 rounded-2xl border-2 border-purple-300 text-sm shadow-md";
+                }
+            } else {
+                appBody.classList.add('bg-ocean-main');
+            }
+
+            screen.classList.remove('hidden');
+            screen.classList.add('flex');
+        }
+
+        function updateUI() {
+            scoreText.innerText = gameState.score;
+            trophyCountBadge.innerText = gameState.unlockedTrophies.length;
+            updateCodeDisplay();
+        }
+
+        // =========================================================
+        // UNDERWATER PATH MAP (PHOTOREALISTIC BACKGROUNDS PER MODE)
+        // =========================================================
+        function openModePath(modeNum) {
+            gameState.currentMode = modeNum;
+            showScreen(pathMapScreen);
+            renderPathMap();
+        }
+
+        function renderPathMap() {
+            const titles = {
+                1: "Welche Zahl fehlt? 🔍",
+                2: "Welche Zahl kommt danach? ➡️",
+                3: "Welche Zahl kommt davor? ⬅️"
+            };
+            document.getElementById('pathTitleText').innerText = titles[gameState.currentMode];
+
+            // Set Stage-Specific Photorealistic Background
+            const pathCanvas = document.getElementById('pathCanvasContainer');
+            pathCanvas.className = "w-full border-4 border-white/90 rounded-3xl p-6 shadow-2xl flex flex-col items-center justify-center relative min-h-[420px] overflow-hidden " +
+                (gameState.currentMode === 1 ? 'path-bg-mode-1' : gameState.currentMode === 2 ? 'path-bg-mode-2' : 'path-bg-mode-3');
+
+            const container = document.getElementById('levelNodesPath');
+            container.innerHTML = '';
+
+            const maxUnlocked = gameState.modeLevels[gameState.currentMode];
+            const displayCount = Math.max(5, maxUnlocked + 2);
+
+            for (let lvl = 1; lvl <= displayCount; lvl++) {
+                const isUnlocked = lvl <= maxUnlocked;
+                const isCurrent = lvl === maxUnlocked;
+                const stars = gameState.completedStars[gameState.currentMode][lvl] || 0;
+
+                const nodeRow = document.createElement('div');
+                const alignClass = (lvl % 3 === 1) ? 'self-start ml-6 sm:ml-14' : (lvl % 3 === 2) ? 'self-center' : 'self-end mr-6 sm:mr-14';
+                nodeRow.className = `flex flex-col items-center cursor-pointer transition-transform hover:scale-105 active:scale-95 ${alignClass}`;
+
+                const nodeBtn = document.createElement('button');
+                nodeBtn.disabled = !isUnlocked;
+
+                if (isCurrent) {
+                    nodeBtn.className = "w-20 h-20 rounded-full bg-gradient-to-tr from-amber-400 to-yellow-300 border-4 border-white text-slate-950 text-3xl shadow-2xl flex items-center justify-center relative animate-float";
+                    nodeBtn.innerHTML = `<span class="font-digits">${lvl}</span><span class="absolute -top-3 -right-2 text-3xl">🐠</span>`;
+                } else if (isUnlocked) {
+                    nodeBtn.className = "w-16 h-16 rounded-full bg-white/95 border-4 border-sky-400 text-slate-900 text-2xl shadow-lg flex items-center justify-center backdrop-blur-sm";
+                    nodeBtn.innerHTML = `<span class="font-digits">${lvl}</span>`;
+                } else {
+                    nodeBtn.className = "w-14 h-14 rounded-full bg-slate-200/85 border-4 border-slate-300 text-slate-400 text-lg shadow-sm flex items-center justify-center cursor-not-allowed backdrop-blur-sm";
+                    nodeBtn.innerHTML = `<span>🔒</span>`;
+                }
+
+                nodeBtn.onclick = () => {
+                    if (isUnlocked) {
+                        startLevel(lvl);
+                    }
+                };
+
+                nodeRow.appendChild(nodeBtn);
+
+                const label = document.createElement('div');
+                label.className = `text-xs font-bold mt-1.5 px-3 py-0.5 rounded-full shadow-sm flex items-center space-x-1 ${isUnlocked ? 'bg-amber-300/95 text-slate-950 border border-amber-400' : 'bg-slate-200/85 text-slate-500'}`;
+
+                let starStr = "";
+                if (stars > 0) {
+                    starStr = " " + "⭐".repeat(stars);
+                }
+                label.innerHTML = `<span>Level <span class="font-digits">${lvl}</span>${starStr}</span>`;
+                nodeRow.appendChild(label);
+
+                container.appendChild(nodeRow);
+            }
+        }
+
+        function startLevel(lvlNum) {
+            gameState.selectedLevel = lvlNum;
+            gameState.taskIndexInLevel = 0;
+            gameState.levelPointsEarned = 0;
+            showScreen(taskScreen);
+            loadNextTask();
+        }
+
+        // =========================================================
+        // GAMEPLAY LOGIC (0 TO 10)
+        // =========================================================
+        function loadNextTask() {
+            gameState.isProcessingAnswer = false;
+            gameState.attemptCount = 0;
+
+            if (gameState.taskIndexInLevel >= gameState.tasksPerLevel) {
+                triggerChestModal();
+                return;
+            }
+
+            document.getElementById('levelNumDisplay').innerText = gameState.selectedLevel;
+            document.getElementById('taskStepDisplay').innerText = `${gameState.taskIndexInLevel + 1}/${gameState.tasksPerLevel}`;
+
+            const dotsContainer = document.getElementById('taskProgressDots');
+            dotsContainer.innerHTML = '';
+            for (let i = 0; i < gameState.tasksPerLevel; i++) {
+                const dot = document.createElement('span');
+                dot.className = `w-3.5 h-3.5 rounded-full ${i < gameState.taskIndexInLevel ? 'bg-amber-400 shadow' : 'bg-slate-200 border border-slate-300'}`;
+                dotsContainer.appendChild(dot);
+            }
+
+            let titleText = "";
+            let speechText = "";
+            let correctAnswer = 0;
+            let displayItems = [];
+
+            if (gameState.currentMode === 1) {
+                // Mode 1: Missing number in sequence of 5 (0..10)
+                titleText = "Welche Zahl fehlt?";
+                // AUDIO RULE: ONLY read the question, NOT the numbers!
+                speechText = "Welche Zahl fehlt?";
+
+                const startNum = Math.floor(Math.random() * 6); // 0 to 5
+                const gapIndex = Math.floor(Math.random() * 5); // 0 to 4
+
+                for (let i = 0; i < 5; i++) {
+                    const num = startNum + i;
+                    if (i === gapIndex) {
+                        correctAnswer = num;
+                        displayItems.push("?");
+                    } else {
+                        displayItems.push(num);
+                    }
+                }
+
+            } else if (gameState.currentMode === 2) {
+                // Mode 2: Which number comes AFTER? (Given 0..9)
+                titleText = "Welche Zahl kommt danach?";
+                const givenNum = Math.floor(Math.random() * 10); // 0 to 9
+                correctAnswer = givenNum + 1;
+                displayItems = [givenNum, "➡️", "?"];
+                speechText = `Welche Zahl kommt nach der ${formatNumberForSpeech(givenNum)}? Zähle vorwärts.`;
+
+            } else if (gameState.currentMode === 3) {
+                // Mode 3: Which number comes BEFORE? (Given 1..10)
+                titleText = "Welche Zahl kommt davor?";
+                const givenNum = Math.floor(Math.random() * 10) + 1; // 1 to 10
+                correctAnswer = givenNum - 1;
+                displayItems = ["?", "⬅️", givenNum];
+                speechText = `Welche Zahl kommt vor der ${formatNumberForSpeech(givenNum)}? Zähle rückwärts.`;
+            }
+
+            gameState.currentTask = {
+                titleText,
+                speechText,
+                correctAnswer,
+                displayItems
+            };
+
+            document.getElementById('taskTitleText').innerText = titleText;
+            const container = document.getElementById('sequenceContainer');
+            container.innerHTML = '';
+
+            const boxBorderClass = gameState.currentMode === 1 ? 'border-sky-300' : gameState.currentMode === 2 ? 'border-teal-300' : 'border-purple-300';
+
+            displayItems.forEach(item => {
+                const box = document.createElement('div');
+                if (item === '?') {
+                    box.className = "font-digits w-14 h-16 sm:w-16 sm:h-20 bg-amber-200 border-4 border-amber-400 rounded-2xl flex items-center justify-center text-3xl sm:text-4xl text-amber-950 shadow-inner";
+                    box.innerText = "?";
+                } else if (item === '➡️' || item === '⬅️') {
+                    box.className = "text-2xl sm:text-3xl font-bold text-sky-600 px-1";
+                    box.innerText = item;
+                } else {
+                    box.className = `font-digits w-14 h-16 sm:w-16 sm:h-20 bg-white border-4 ${boxBorderClass} rounded-2xl flex items-center justify-center text-3xl sm:text-4xl text-slate-900 shadow`;
+                    box.innerText = item;
+                }
+                container.appendChild(box);
+            });
+
+            speakText(speechText);
+            renderDigitGrid(correctAnswer);
+        }
+
+        // GRID OF ALL DIGITS 0 TO 10 (Rendered in Mali)
+        function renderDigitGrid(correctVal) {
+            const grid = document.getElementById('digitGrid');
+            grid.innerHTML = '';
+
+            const btnBorderClass = gameState.currentMode === 1 ? 'border-sky-300 hover:border-sky-400' : gameState.currentMode === 2 ? 'border-teal-300 hover:border-teal-400' : 'border-purple-300 hover:border-purple-400';
+
+            for (let num = 0; num <= 10; num++) {
+                const btn = document.createElement('button');
+                btn.className = `font-digits digit-btn w-full py-3.5 sm:py-4 bg-white border-4 ${btnBorderClass} text-slate-900 text-2xl sm:text-3xl rounded-2xl shadow-md transition-all active:scale-95 flex justify-center items-center text-center`;
+                btn.innerText = num;
+
+                btn.onclick = () => handleDigitSelect(num === correctVal, btn);
+                grid.appendChild(btn);
+            }
+        }
+
+        function handleDigitSelect(isCorrect, btnElement) {
+            if (gameState.isProcessingAnswer) return;
+
+            gameState.attemptCount++;
+
+            if (isCorrect) {
+                gameState.isProcessingAnswer = true;
+                btnElement.className = 'font-digits w-full py-3.5 sm:py-4 bg-emerald-500 border-4 border-emerald-300 text-white text-2xl sm:text-3xl rounded-2xl shadow-xl transition-all scale-105 flex justify-center items-center text-center';
+
+                let earnedPoints = 0;
+                if (gameState.attemptCount === 1) {
+                    earnedPoints = 10;
+                    speakText("Richtig! Zehn Punkte!");
+                } else if (gameState.attemptCount === 2) {
+                    earnedPoints = 5;
+                    speakText("Klasse! Fünf Punkte!");
+                } else {
+                    earnedPoints = 0;
+                    speakText("Richtig!");
+                }
+
+                confetti({
+                    particleCount: 45,
+                    spread: 60,
+                    origin: { y: 0.7 }
+                });
+
+                gameState.score += earnedPoints;
+                gameState.levelPointsEarned += earnedPoints;
+                gameState.taskIndexInLevel++;
+                updateUI();
+
+                setTimeout(() => {
+                    loadNextTask();
+                }, 1100);
+            } else {
+                btnElement.className = 'font-digits w-full py-3.5 sm:py-4 bg-rose-500 border-4 border-rose-300 text-white text-2xl sm:text-3xl rounded-2xl shadow-xl transition-all animate-shake flex justify-center items-center text-center';
+                speakText("Probiere es noch einmal!");
+
+                const btnBorderClass = gameState.currentMode === 1 ? 'border-sky-300 hover:border-sky-400' : gameState.currentMode === 2 ? 'border-teal-300 hover:border-teal-400' : 'border-purple-300 hover:border-purple-400';
+
+                setTimeout(() => {
+                    btnElement.className = `font-digits digit-btn w-full py-3.5 sm:py-4 bg-white border-4 ${btnBorderClass} text-slate-900 text-2xl sm:text-3xl rounded-2xl shadow-md transition-all active:scale-95 flex justify-center items-center text-center`;
+                }, 750);
+            }
+        }
+
+        // =========================================================
+        // SCHATZKISTE & TROPHY SYSTEM
+        // =========================================================
+        function triggerChestModal() {
+            const starsEarned = gameState.levelPointsEarned >= 50 ? 3 : gameState.levelPointsEarned >= 30 ? 2 : 1;
+            const prevStars = gameState.completedStars[gameState.currentMode][gameState.selectedLevel] || 0;
+            gameState.completedStars[gameState.currentMode][gameState.selectedLevel] = Math.max(prevStars, starsEarned);
+
+            chestModal.classList.remove('hidden');
+            chestModal.classList.add('flex');
+
+            document.getElementById('chestLevelNum').innerText = gameState.selectedLevel;
+
+            const openBtn = document.getElementById('openChestBtn');
+            const resultDiv = document.getElementById('trophyResult');
+            const closeBtn = document.getElementById('closeChestBtn');
+
+            openBtn.innerText = '🎁';
+            openBtn.classList.remove('hidden');
+            openBtn.classList.add('animate-float');
+            resultDiv.classList.add('hidden');
+            resultDiv.classList.remove('flex');
+            closeBtn.classList.add('hidden');
+
+            updateCodeDisplay();
+            speakText("Glückwunsch! Du hast das Level geschafft. Öffne deine Schatzkiste!");
+        }
+
+        function openChest() {
+            const openBtn = document.getElementById('openChestBtn');
+            openBtn.innerText = '🧰';
+            openBtn.classList.add('animate-shake');
+
+            confetti({
+                particleCount: 110,
+                spread: 90,
+                origin: { y: 0.5 }
+            });
+
+            setTimeout(() => {
+                openBtn.innerText = '✨';
+                openBtn.classList.remove('animate-shake');
+
+                const trophy = trophyPool[(gameState.unlockedTrophies.length) % trophyPool.length];
+
+                if (!gameState.unlockedTrophies.some(t => t.id === trophy.id)) {
+                    gameState.unlockedTrophies.push(trophy);
+                }
+
+                document.getElementById('revealedTrophyIcon').innerText = trophy.icon;
+                document.getElementById('revealedTrophyTitle').innerText = trophy.title;
+                document.getElementById('revealedTrophyDesc').innerText = trophy.desc;
+
+                document.getElementById('trophyResult').classList.remove('hidden');
+                document.getElementById('trophyResult').classList.add('flex');
+                document.getElementById('closeChestBtn').classList.remove('hidden');
+
+                updateCodeDisplay();
+                speakText(`Du hast eine Trophäe erhalten: ${trophy.title}!`);
+                updateUI();
+            }, 600);
+        }
+
+        function openTrophyGallery() {
+            const grid = document.getElementById('trophyListGrid');
+            grid.innerHTML = '';
+
+            trophyPool.forEach(trophy => {
+                const isUnlocked = gameState.unlockedTrophies.some(t => t.id === trophy.id);
+                const card = document.createElement('div');
+                card.className = `p-3.5 rounded-2xl border-2 flex flex-col items-center text-center space-y-1 shadow-sm ${isUnlocked ? 'bg-amber-100 border-amber-300 text-slate-900' : 'bg-slate-100 border-slate-300 text-slate-400'}`;
+
+                card.innerHTML = `
+                    <span class="text-4xl filter drop-shadow-sm">${isUnlocked ? trophy.icon : '🔒'}</span>
+                    <span class="font-bold text-xs sm:text-sm ${isUnlocked ? 'text-slate-900' : ''}">${trophy.title}</span>
+                    <span class="text-[10px] font-bold ${isUnlocked ? 'text-amber-800' : ''}">${isUnlocked ? trophy.desc : 'Verschlossen'}</span>
+                `;
+                grid.appendChild(card);
+            });
+
+            trophyGalleryModal.classList.remove('hidden');
+            trophyGalleryModal.classList.add('flex');
+        }
+    </script>
+</body>
+</html>
