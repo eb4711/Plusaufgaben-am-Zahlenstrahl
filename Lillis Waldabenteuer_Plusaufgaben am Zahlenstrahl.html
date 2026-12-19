@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Lillis Waldabenteuer - Plusaufgaben am Zahlenstrahl</title>
+
+  <!-- Google Fonts: Andika für Text, Mali für grundschulgerechte Ziffern (offene 4) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Mali:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --font-text: 'Andika', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-math: 'Mali', 'Andika', cursive, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      font-family: var(--font-text);
+      overflow: hidden;
+      background-color: #ecfdf5;
+      touch-action: manipulation;
+    }
+
+    .math-font,
+    .num-label {
+      font-family: var(--font-math) !important;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    /* Navigationsleisten-Farbthemen */
+    .nav-theme-default {
+      background: linear-gradient(90deg, #047857 0%, #059669 50%, #047857 100%);
+      border-bottom-color: #6ee7b7;
+    }
+
+    .nav-theme-mode2 {
+      background: linear-gradient(90deg, #6b21a8 0%, #7e22ce 50%, #6b21a8 100%);
+      border-bottom-color: #d8b4fe;
+    }
+
+    /* Aufgaben-Karten Farbverläufe & Rahmen */
+    .card-mode-1 {
+      background: linear-gradient(155deg, #f0fdf4 0%, #dcfce7 55%, #bbf7d0 100%);
+      border: 4px solid #4ade80;
+      box-shadow: 0 10px 26px -6px rgba(22, 163, 74, 0.2);
+    }
+
+    .card-mode-2 {
+      background: linear-gradient(155deg, #fffbeb 0%, #fef3c7 52%, #fde68a 100%);
+      border: 4px solid #9333ea;
+      box-shadow: 0 10px 26px -6px rgba(126, 34, 206, 0.22);
+    }
+
+    /* Modus-2 Auswahlkarten */
+    .nl-option-default {
+      background: linear-gradient(160deg, #ffffff 0%, #faf5ff 68%, #f3e8ff 100%);
+      border: 4px solid #a855f7;
+    }
+    .nl-option-default:hover {
+      border-color: #7e22ce;
+    }
+    .nl-option-correct {
+      background: linear-gradient(160deg, #dcfce7 0%, #bbf7d0 100%);
+      border: 4px solid #047857;
+      box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.35);
+    }
+    .nl-option-wrong {
+      background: linear-gradient(160deg, #ffe4e6 0%, #fecdd3 100%);
+      border: 4px solid #be123c;
+      opacity: 0.8;
+    }
+
+    /* Helle Wald-Hintergründe für den Level-Pfad */
+    .bg-sunny-meadow {
+      background:
+        radial-gradient(ellipse at 50% -10%, rgba(254, 249, 195, 0.92) 0%, rgba(220, 252, 231, 0.4) 48%, transparent 78%),
+        linear-gradient(180deg, #bae6fd 0%, #dcfce7 38%, #86efac 75%, #4ade80 100%);
+    }
+
+    .bg-golden-glade {
+      background:
+        radial-gradient(ellipse at 30% -5%, rgba(255, 255, 255, 0.88) 0%, rgba(254, 243, 199, 0.45) 50%, transparent 80%),
+        linear-gradient(180deg, #fef9c3 0%, #fde68a 42%, #fed7aa 76%, #bbf7d0 100%);
+    }
+
+    /* Animationen */
+    @keyframes floatPollen {
+      0% { transform: translateY(105vh) translateX(0px) scale(0.85); opacity: 0; }
+      15% { opacity: 0.55; }
+      50% { transform: translateY(45vh) translateX(18px) scale(1); }
+      85% { opacity: 0.55; }
+      100% { transform: translateY(-10vh) translateX(-10px) scale(1.1); opacity: 0; }
+    }
+
+    .forest-particle {
+      position: fixed;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, rgba(254, 240, 138, 0.9), rgba(253, 224, 71, 0.25));
+      pointer-events: none;
+      z-index: 1;
+      animation: floatPollen linear infinite;
+    }
+
+    @keyframes foxBounce {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-9px) rotate(2.5deg); }
+    }
+
+    .lilli-fox-anim {
+      animation: foxBounce 3.2s ease-in-out infinite;
+    }
+
+    @keyframes butterflyDrift {
+      0%, 100% { transform: translate(0px, 0px) rotate(-4deg); }
+      50% { transform: translate(8px, -10px) rotate(5deg); }
+    }
+
+    .anim-butterfly {
+      animation: butterflyDrift 4.2s ease-in-out infinite;
+    }
+
+    @keyframes cloudDrift {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(16px); }
+    }
+
+    .anim-cloud {
+      animation: cloudDrift 9s ease-in-out infinite;
+    }
+
+    @keyframes gentleSuccess {
+      0%, 100% { transform: scale(1); }
+      25% { transform: scale(1.02) rotate(-0.6deg); }
+      50% { transform: scale(1.03) rotate(0.6deg); }
+      75% { transform: scale(1.01) rotate(-0.3deg); }
+    }
+
+    @keyframes errorShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+
+    .anim-success {
+      animation: gentleSuccess 0.52s ease-in-out;
+    }
+
+    .anim-error {
+      animation: errorShake 0.45s ease-in-out;
+    }
+
+    @keyframes drawArc {
+      from { stroke-dashoffset: 140; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .jump-arc {
+      stroke-dasharray: 140;
+      stroke-dashoffset: 0;
+      animation: drawArc 0.45s ease-out forwards;
+    }
+
+    .level-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+    .level-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+    }
+    .level-scroll::-webkit-scrollbar-thumb {
+      background: rgba(5, 150, 105, 0.5);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="relative flex flex-col w-full h-full overflow-hidden text-slate-800">
+
+  <!-- Dekorative Sonnenstäubchen -->
+  <div id="particles-layer" aria-hidden="true"></div>
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATIONSLEISTE (Grün, wechselt in Stufe 2 passend in Lila)     -->
+  <!-- ===================================================================== -->
+  <header id="top-navbar" class="hidden relative z-30 w-full nav-theme-default border-b-4 text-white px-3 py-2 sm:px-6 sm:py-2.5 shadow-lg flex items-center justify-between shrink-0 gap-2 transition-colors duration-200">
+    <!-- Links: Haus (Stufen), Level-Weg, Trophäen, Kreuz (Verlassen) -->
+    <div class="flex items-center gap-1.5 sm:gap-2.5">
+      <button id="btn-home" type="button" onclick="goToModeSelect()" aria-label="Stufenauswahl" title="Stufenauswahl"
+        class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/20 hover:bg-white/30 active:scale-95 border-2 border-white/60 flex items-center justify-center text-xl sm:text-2xl shadow transition cursor-pointer">
+        🏠
+      </button>
+
+      <button id="btn-level-path" type="button" onclick="goToCurrentModeLevelPath()" aria-label="Level-Weg" title="Level-Weg"
+        class="hidden w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 border-2 border-white text-emerald-950 flex items-center justify-center text-xl sm:text-2xl shadow transition cursor-pointer">
+        🗺️
+      </button>
+
+      <button id="btn-trophies-bar" type="button" onclick="openTrophiesModal()" aria-label="Trophäen ansehen" title="Trophäen"
+        class="h-11 sm:h-12 px-3 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 border-2 border-white text-amber-950 font-bold flex items-center gap-1.5 shadow transition cursor-pointer">
+        <span class="text-xl sm:text-2xl leading-none">🏆</span>
+        <span id="nav-trophies-count" class="math-font text-base sm:text-lg leading-none">0</span>
+      </button>
+
+      <button id="btn-close-start" type="button" onclick="openExitModal()" aria-label="Verlassen zum Startbildschirm" title="Verlassen"
+        class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-rose-600 hover:bg-rose-500 active:scale-95 border-2 border-rose-200 text-white font-bold flex items-center justify-center text-xl sm:text-2xl shadow transition cursor-pointer">
+        ✕
+      </button>
+    </div>
+
+    <!-- Mitte: Titel / Level -->
+    <div id="nav-center-title" class="text-center px-2 truncate">
+      <span class="text-base sm:text-xl font-bold tracking-wide text-white drop-shadow">Lillis Waldabenteuer</span>
+    </div>
+
+    <!-- Rechts: Punkte & Ton-Schalter -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-1.5 bg-black/25 border-2 border-white/40 px-3 py-1.5 rounded-2xl shadow-inner text-yellow-200 font-bold text-base sm:text-xl">
+        <span>🌟</span>
+        <span id="nav-points" class="math-font">0</span>
+      </div>
+
+      <button id="btn-sound-toggle" type="button" onclick="toggleMute()" aria-label="Ton an oder aus"
+        class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/20 hover:bg-white/30 active:scale-95 border-2 border-white/60 flex items-center justify-center text-xl sm:text-2xl shadow transition cursor-pointer">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- HAUPTBEREICH (SCREENS)                                                -->
+  <!-- ===================================================================== -->
+  <main class="relative z-10 flex-1 w-full h-full min-h-0 overflow-hidden flex flex-col">
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- SCREEN 1: STARTBILDSCHIRM                                           -->
+    <!-- ------------------------------------------------------------------- -->
+    <section id="screen-start" class="w-full h-full flex flex-col md:flex-row items-center justify-between p-6 sm:p-10 lg:p-14 bg-gradient-to-b from-sky-300 via-emerald-100 to-amber-100 relative overflow-hidden">
+      <!-- Sonne & Wolken -->
+      <div class="absolute inset-0 pointer-events-none opacity-65"
+           style="background: radial-gradient(circle at 18% 12%, #fef08a 0%, transparent 45%), radial-gradient(circle at 78% 10%, #ffffff 0%, transparent 48%);"></div>
+
+      <svg class="absolute top-3 left-0 w-full h-40 pointer-events-none opacity-95" viewBox="0 0 1440 200" preserveAspectRatio="none">
+        <!-- Warme Sonne -->
+        <circle cx="155" cy="58" r="36" fill="#facc15" />
+        <circle cx="155" cy="58" r="48" fill="#fef08a" opacity="0.45" />
+        <!-- Weiche Wolken -->
+        <g class="anim-cloud" fill="#ffffff" opacity="0.92">
+          <ellipse cx="470" cy="52" rx="48" ry="18" />
+          <circle cx="452" cy="44" r="20" />
+          <circle cx="482" cy="42" r="23" />
+        </g>
+        <g class="anim-cloud" style="animation-delay: -3.5s;" fill="#ffffff" opacity="0.88">
+          <ellipse cx="990" cy="64" rx="54" ry="19" />
+          <circle cx="966" cy="55" r="22" />
+          <circle cx="1002" cy="52" r="25" />
+        </g>
+        <!-- Fröhliche Schmetterlinge -->
+        <g class="anim-butterfly" transform="translate(360, 118)">
+          <ellipse cx="-7" cy="-3" rx="8" ry="6" fill="#f472b6" transform="rotate(-18 -7 -3)" />
+          <ellipse cx="7" cy="-3" rx="8" ry="6" fill="#ec4899" transform="rotate(18 7 -3)" />
+          <ellipse cx="-6" cy="4" rx="6" ry="5" fill="#fbbf24" />
+          <ellipse cx="6" cy="4" rx="6" ry="5" fill="#f59e0b" />
+          <rect x="-1.5" y="-7" width="3" height="14" rx="1.5" fill="#4c1d95" />
+        </g>
+        <g class="anim-butterfly" style="animation-delay: -2s;" transform="translate(860, 104)">
+          <ellipse cx="-7" cy="-3" rx="8" ry="6" fill="#38bdf8" transform="rotate(-18 -7 -3)" />
+          <ellipse cx="7" cy="-3" rx="8" ry="6" fill="#0284c7" transform="rotate(18 7 -3)" />
+          <ellipse cx="-6" cy="4" rx="6" ry="5" fill="#a855f7" />
+          <ellipse cx="6" cy="4" rx="6" ry="5" fill="#9333ea" />
+          <rect x="-1.5" y="-7" width="3" height="14" rx="1.5" fill="#1e1b4b" />
+        </g>
+      </svg>
+
+      <!-- Hügel, Bäume, Pilze & bunte Blumen -->
+      <svg class="absolute bottom-0 left-0 w-full h-36 sm:h-44 pointer-events-none" viewBox="0 0 1440 230" preserveAspectRatio="none">
+        <path fill="#86efac" d="M0,115 C320,65 660,165 1040,100 C1250,65 1360,110 1440,118 L1440,230 L0,230 Z" />
+        <path fill="#4ade80" d="M0,148 C390,110 780,190 1440,138 L1440,230 L0,230 Z" />
+        <path fill="#22c55e" opacity="0.55" d="M0,178 C460,210 920,145 1440,176 L1440,230 L0,230 Z" />
+        <!-- Bäume links -->
+        <g transform="translate(45, 42)">
+          <rect x="34" y="102" width="12" height="34" rx="3" fill="#92400e" />
+          <polygon points="40,10 8,66 72,66" fill="#15803d" />
+          <polygon points="40,38 4,102 76,102" fill="#16a34a" />
+        </g>
+        <g transform="translate(132, 68)">
+          <rect x="24" y="78" width="10" height="30" rx="3" fill="#92400e" />
+          <circle cx="29" cy="52" r="34" fill="#22c55e" />
+          <circle cx="14" cy="60" r="23" fill="#10b981" />
+          <circle cx="44" cy="60" r="23" fill="#4ade80" />
+        </g>
+        <!-- Bäume rechts -->
+        <g transform="translate(1245, 40)">
+          <rect x="36" y="104" width="12" height="36" rx="3" fill="#92400e" />
+          <polygon points="42,8 8,68 76,68" fill="#15803d" />
+          <polygon points="42,38 2,104 82,104" fill="#16a34a" />
+        </g>
+        <g transform="translate(1155, 76)">
+          <rect x="20" y="68" width="9" height="26" rx="3" fill="#78350f" />
+          <circle cx="24" cy="46" r="28" fill="#f59e0b" />
+          <circle cx="12" cy="54" r="19" fill="#fbbf24" />
+          <circle cx="36" cy="54" r="19" fill="#f97316" />
+        </g>
+        <!-- Fliegenpilz -->
+        <g transform="translate(245, 146)">
+          <rect x="11" y="14" width="8" height="16" rx="3" fill="#fef3c7" />
+          <path d="M2,16 Q15,-2 28,16 Z" fill="#ef4444" />
+          <circle cx="10" cy="10" r="2.2" fill="#ffffff" />
+          <circle cx="20" cy="11" r="2.2" fill="#ffffff" />
+        </g>
+        <!-- Bunte Blumen -->
+        <g transform="translate(360, 178)">
+          <circle cx="0" cy="-6" r="5" fill="#f472b6" />
+          <circle cx="6" cy="0" r="5" fill="#f472b6" />
+          <circle cx="0" cy="6" r="5" fill="#f472b6" />
+          <circle cx="-6" cy="0" r="5" fill="#f472b6" />
+          <circle cx="0" cy="0" r="4" fill="#facc15" />
+        </g>
+        <g transform="translate(560, 188)">
+          <circle cx="0" cy="-6" r="5" fill="#38bdf8" />
+          <circle cx="6" cy="0" r="5" fill="#38bdf8" />
+          <circle cx="0" cy="6" r="5" fill="#38bdf8" />
+          <circle cx="-6" cy="0" r="5" fill="#38bdf8" />
+          <circle cx="0" cy="0" r="4" fill="#fef08a" />
+        </g>
+        <g transform="translate(860, 184)">
+          <circle cx="0" cy="-6" r="5" fill="#fb923c" />
+          <circle cx="6" cy="0" r="5" fill="#fb923c" />
+          <circle cx="0" cy="6" r="5" fill="#fb923c" />
+          <circle cx="-6" cy="0" r="5" fill="#fb923c" />
+          <circle cx="0" cy="0" r="4" fill="#fef08a" />
+        </g>
+        <g transform="translate(1065, 174)">
+          <circle cx="0" cy="-6" r="5" fill="#c084fc" />
+          <circle cx="6" cy="0" r="5" fill="#c084fc" />
+          <circle cx="0" cy="6" r="5" fill="#c084fc" />
+          <circle cx="-6" cy="0" r="5" fill="#c084fc" />
+          <circle cx="0" cy="0" r="4" fill="#facc15" />
+        </g>
+      </svg>
+
+      <!-- Linke Seite: Lilli der kleine Fuchs & exakter Titel -->
+      <div class="relative z-10 flex flex-col items-center md:items-start text-center md:text-left max-w-2xl my-auto">
+        <div class="lilli-fox-anim mb-4 sm:mb-6 flex items-center justify-center bg-white/80 backdrop-blur-sm p-4 sm:p-5 rounded-full border-4 border-amber-200 shadow-xl">
+          <span class="text-6xl sm:text-7xl lg:text-8xl leading-none" role="img" aria-label="Lilli der kleine Fuchs">🦊</span>
+        </div>
+
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-bold text-emerald-950 leading-tight drop-shadow-sm">
+          Lillis Waldabenteuer - Plusaufgaben am Zahlenstrahl
+        </h1>
+      </div>
+
+      <!-- Rechte Seite: Prominenter Start-Button -->
+      <div class="relative z-10 flex flex-col items-center justify-center my-auto md:pr-6 lg:pr-12">
+        <button type="button" onclick="startApp()"
+          class="group px-12 py-7 sm:px-16 sm:py-9 rounded-3xl bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 hover:from-amber-200 hover:to-orange-400 active:scale-95 text-emerald-950 font-bold text-3xl sm:text-4xl lg:text-5xl border-4 border-white shadow-2xl transition-all flex items-center gap-4 cursor-pointer">
+          <span>Start</span>
+          <span class="text-3xl sm:text-4xl lg:text-5xl group-hover:translate-x-1.5 transition-transform">▶️</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- SCREEN 2: MODUS-AUSWAHL (Ohne "Stufe 1 / 2")                        -->
+    <!-- ------------------------------------------------------------------- -->
+    <section id="screen-modes" class="hidden w-full h-full flex flex-col items-center justify-center p-4 sm:p-8 bg-gradient-to-b from-emerald-100 via-lime-50 to-amber-50 overflow-y-auto">
+      <div class="w-full max-w-5xl flex flex-col items-center gap-6 sm:gap-8 my-auto">
+        <div class="flex items-center gap-3 bg-white/85 backdrop-blur-sm px-6 py-3 rounded-full border-2 border-emerald-300 shadow-sm">
+          <span class="text-4xl sm:text-5xl lilli-fox-anim">🦊</span>
+          <span class="text-xl sm:text-2xl font-bold text-emerald-950">Wähle eine Aufgabe aus!</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 w-full">
+          <!-- Modus 1 -->
+          <button type="button" onclick="selectMode(1)"
+            class="group card-mode-1 rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center justify-between hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer min-h-[260px] sm:min-h-[320px]">
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white/90 border-2 border-emerald-300 flex items-center justify-center text-6xl sm:text-7xl shadow-md mb-4 group-hover:scale-105 transition-transform">
+              🐸
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-emerald-950 leading-snug mb-4">
+              Vom Zahlenstrahl zur Plusaufgabe
+            </h2>
+            <div class="w-full bg-white/90 rounded-2xl p-3 border-2 border-emerald-200 flex flex-col items-center">
+              <svg viewBox="0 0 220 46" class="w-48 h-10">
+                <line x1="15" y1="32" x2="200" y2="32" stroke="#14532d" stroke-width="2.5" />
+                <polygon points="200,27 210,32 200,37" fill="#14532d" />
+                <path d="M 45 30 Q 65 8 85 30" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" />
+                <path d="M 85 30 Q 105 8 125 30" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" />
+                <path d="M 125 30 Q 145 8 165 30" fill="none" stroke="#2563eb" stroke-width="3" stroke-linecap="round" />
+                <line x1="45" y1="27" x2="45" y2="37" stroke="#14532d" stroke-width="2" />
+                <line x1="85" y1="27" x2="85" y2="37" stroke="#14532d" stroke-width="2" />
+                <line x1="125" y1="27" x2="125" y2="37" stroke="#14532d" stroke-width="2" />
+                <line x1="165" y1="27" x2="165" y2="37" stroke="#14532d" stroke-width="2" />
+              </svg>
+              <span class="math-font text-lg sm:text-xl font-bold text-emerald-800 mt-1">? + ? = ?</span>
+            </div>
+          </button>
+
+          <!-- Modus 2 -->
+          <button type="button" onclick="selectMode(2)"
+            class="group card-mode-2 rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center justify-between hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer min-h-[260px] sm:min-h-[320px]">
+            <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-white/95 border-4 border-purple-400 flex items-center justify-center text-6xl sm:text-7xl shadow-md mb-4 group-hover:scale-105 transition-transform">
+              🎯
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-purple-950 leading-snug mb-4">
+              Von der Plusaufgabe zum Zahlenstrahl
+            </h2>
+            <div class="w-full bg-white/95 rounded-2xl p-3 border-2 border-purple-300 flex flex-col items-center">
+              <span class="math-font text-xl sm:text-2xl font-bold text-purple-900 mb-1">2 + 3 = 5</span>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-lg bg-purple-100 border border-purple-400 text-purple-950 font-bold text-sm">1</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-purple-700 text-white font-bold text-sm shadow">2 ✓</span>
+                <span class="px-2.5 py-0.5 rounded-lg bg-purple-100 border border-purple-400 text-purple-950 font-bold text-sm">3</span>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- SCREEN 3: LEVEL-PFAD (Geschwungener Waldweg)                        -->
+    <!-- ------------------------------------------------------------------- -->
+    <section id="screen-levels" class="hidden w-full h-full relative overflow-hidden flex flex-col">
+      <div id="level-bg-illustration" class="absolute inset-0 pointer-events-none z-0"></div>
+
+      <div class="relative z-10 w-full px-4 pt-4 pb-2 flex justify-center shrink-0">
+        <div class="bg-white/90 backdrop-blur-md px-6 py-2.5 rounded-full border-2 border-white shadow-md flex items-center gap-3">
+          <span id="level-mode-icon" class="text-3xl">🐸</span>
+          <h2 id="level-mode-title" class="text-lg sm:text-2xl font-bold text-emerald-950">Vom Zahlenstrahl zur Plusaufgabe</h2>
+        </div>
+      </div>
+
+      <div id="level-path-container" class="relative z-10 flex-1 w-full overflow-y-auto level-scroll px-4 py-6 flex flex-col items-center">
+        <div id="level-nodes-wrapper" class="relative w-full max-w-xl flex flex-col items-center gap-6 pb-16"></div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------------------- -->
+    <!-- SCREEN 4: SPIELBILDSCHIRM (AUFGABEN)                                -->
+    <!-- ------------------------------------------------------------------- -->
+    <section id="screen-game" class="hidden w-full h-full min-h-0 p-2 sm:p-3 lg:p-4 flex flex-col items-center justify-center bg-gradient-to-b from-emerald-50 via-lime-50 to-amber-50 overflow-hidden">
+      <div id="task-card" class="w-full max-w-5xl h-full min-h-0 rounded-3xl p-3 sm:p-4 lg:p-5 flex flex-col justify-between transition-all relative overflow-hidden">
+
+        <!-- Obere Leiste in der Karte: Vorlese-Button + Anweisung + Fortschritt -->
+        <div class="w-full flex items-center justify-between gap-2 sm:gap-3 shrink-0">
+          <button id="btn-speak-task" type="button" onclick="speakCurrentTask()" aria-label="Aufgabe vorlesen"
+            class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border-4 border-amber-300 bg-transparent hover:bg-white/25 active:scale-95 flex items-center justify-center text-2xl sm:text-3xl shadow-sm transition shrink-0 cursor-pointer">
+            🔊
+          </button>
+
+          <div id="task-header-center" class="flex-1 flex flex-wrap items-center justify-center gap-2 sm:gap-4 px-1">
+            <span id="task-instruction-text" class="text-center text-base sm:text-xl font-bold text-slate-800">
+              Schau dir den Zahlenstrahl an. Wie heißt die Plusaufgabe?
+            </span>
+            <div id="mode-2-inline-eq-box" class="hidden bg-white px-4 py-1 sm:px-6 sm:py-1.5 rounded-2xl border-4 border-purple-600 shadow-sm flex items-center justify-center">
+              <span id="mode-2-equation" class="math-font text-2xl sm:text-4xl font-bold text-purple-950 tracking-wide">
+                2 + 4 = 6
+              </span>
+            </div>
+          </div>
+
+          <div id="progress-dots" class="flex items-center gap-1.5 bg-white/75 px-2.5 py-2 rounded-2xl border border-white shrink-0"></div>
+        </div>
+
+        <!-- MODUS 1 ARBEITSBEREICH -->
+        <div id="mode-1-workspace" class="hidden flex-1 min-h-0 flex flex-col justify-evenly items-center w-full my-1.5 gap-2 sm:gap-3">
+          <!-- Zahlenstrahl-Container (immer per innerHTML befüllt, kein outerHTML-Ersatz) -->
+          <div class="w-full bg-white/95 rounded-2xl sm:rounded-3xl p-2 sm:p-3.5 border-2 border-emerald-200 shadow-inner flex items-center justify-center">
+            <div id="mode-1-numberline" class="w-full max-w-4xl"></div>
+          </div>
+
+          <!-- 3 Slots [ ? ] + [ ? ] = [ ? ] + Prüfen -->
+          <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+            <button id="slot-0" type="button" onclick="selectSlot(0)"
+              class="math-font w-16 h-16 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl text-3xl sm:text-5xl font-bold bg-amber-50 border-4 border-emerald-600 ring-4 ring-amber-300 text-emerald-950 shadow-lg flex items-center justify-center transition-all cursor-pointer">
+              ?
+            </button>
+            <span class="math-font text-3xl sm:text-5xl font-bold text-emerald-900 px-1">+</span>
+            <button id="slot-1" type="button" onclick="selectSlot(1)"
+              class="math-font w-16 h-16 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl text-3xl sm:text-5xl font-bold bg-white/90 border-4 border-emerald-200 text-slate-400 shadow-sm flex items-center justify-center transition-all cursor-pointer">
+              ?
+            </button>
+            <span class="math-font text-3xl sm:text-5xl font-bold text-emerald-900 px-1">=</span>
+            <button id="slot-2" type="button" onclick="selectSlot(2)"
+              class="math-font w-16 h-16 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl text-3xl sm:text-5xl font-bold bg-white/90 border-4 border-emerald-200 text-slate-400 shadow-sm flex items-center justify-center transition-all cursor-pointer">
+              ?
+            </button>
+
+            <button id="btn-check-mode-1" type="button" onclick="checkMode1Answer()"
+              class="ml-2 sm:ml-4 px-5 py-3.5 sm:px-7 sm:py-4 rounded-2xl sm:rounded-3xl bg-gradient-to-b from-emerald-500 to-green-700 hover:from-emerald-400 hover:to-green-600 active:scale-95 text-white font-bold text-lg sm:text-2xl border-4 border-white shadow-lg transition-all flex items-center gap-2 cursor-pointer">
+              <span>Prüfen</span>
+              <span>✓</span>
+            </button>
+          </div>
+
+          <!-- Tastenfeld 0 bis 10 -->
+          <div id="digit-pad" class="w-full max-w-4xl grid grid-cols-6 sm:grid-cols-11 gap-1.5 sm:gap-2"></div>
+        </div>
+
+        <!-- MODUS 2 ARBEITSBEREICH (Kompakt in grid-rows-3 ohne Scrollen) -->
+        <div id="mode-2-workspace" class="hidden flex-1 min-h-0 flex flex-col justify-between items-center w-full my-1.5 gap-2">
+          <div id="mode-2-options" class="w-full flex-1 min-h-0 grid grid-cols-1 grid-rows-3 gap-2 max-w-4xl"></div>
+        </div>
+
+        <!-- Feedback-Banner -->
+        <div id="feedback-bar" class="min-h-[34px] flex items-center justify-center shrink-0">
+          <span id="feedback-text" class="text-sm sm:text-lg font-bold text-center transition-all"></span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- DAUERHAFTE FUSSZEILE UNTEN: KURZER SPEICHERCODE                       -->
+  <!-- ===================================================================== -->
+  <footer id="bottom-save-bar" class="relative z-30 w-full bg-emerald-950 text-emerald-50 border-t-2 border-emerald-600 px-3 py-1.5 sm:px-6 flex items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="text-xs sm:text-sm font-bold text-emerald-300 shrink-0">Speichercode:</span>
+      <code id="footer-save-code" class="math-font text-xs sm:text-sm font-bold bg-emerald-900 text-amber-300 px-2.5 py-0.5 rounded-lg border border-emerald-700 truncate">LIL-00-1.1.0.00</code>
+    </div>
+
+    <div class="flex items-center gap-2 shrink-0">
+      <button type="button" onclick="copySaveCode()"
+        class="px-3 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-emerald-950 font-bold text-xs sm:text-sm border border-amber-200 shadow transition flex items-center gap-1 cursor-pointer">
+        <span>📋</span>
+        <span>Code kopieren</span>
+      </button>
+      <button type="button" onclick="openLoadCodeModal()"
+        class="px-3 py-1 rounded-xl bg-emerald-700 hover:bg-emerald-600 active:scale-95 text-white font-bold text-xs sm:text-sm border border-emerald-400 shadow transition flex items-center gap-1 cursor-pointer">
+        <span>🔑</span>
+        <span>Laden</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: VERLASSEN ZUM STARTBILDSCHIRM                                  -->
+  <!-- ===================================================================== -->
+  <div id="modal-exit" class="hidden fixed inset-0 z-50 bg-emerald-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border-4 border-emerald-500 rounded-3xl max-w-md w-full p-6 shadow-2xl flex flex-col items-center text-center gap-4">
+      <div class="text-5xl">🦊</div>
+      <h2 class="text-2xl sm:text-3xl font-bold text-emerald-950">Zum Startbildschirm?</h2>
+      <p class="text-sm sm:text-base font-bold text-emerald-800">
+        Dein aktueller Speichercode:
+      </p>
+      <div class="w-full bg-emerald-50 border-2 border-emerald-300 rounded-2xl px-3 py-2.5">
+        <code id="exit-modal-save-code" class="math-font text-base font-bold text-emerald-950 break-all">LIL-00-1.1.0.00</code>
+      </div>
+      <button type="button" onclick="copySaveCode()"
+        class="w-full py-3 px-4 rounded-2xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-emerald-950 font-bold text-base sm:text-lg border-2 border-amber-500 shadow flex items-center justify-center gap-2 transition cursor-pointer">
+        <span>📋</span>
+        <span>Code kopieren</span>
+      </button>
+      <div class="flex gap-3 w-full pt-1">
+        <button type="button" onclick="closeExitModal()"
+          class="flex-1 py-3 px-4 rounded-2xl bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-900 font-bold text-base sm:text-lg transition cursor-pointer">
+          Bleiben
+        </button>
+        <button type="button" onclick="confirmExitToStart()"
+          class="flex-1 py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-base sm:text-lg border-2 border-emerald-300 shadow transition cursor-pointer">
+          Verlassen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: SPEICHERCODE LADEN                                             -->
+  <!-- ===================================================================== -->
+  <div id="modal-load-code" class="hidden fixed inset-0 z-50 bg-emerald-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white border-4 border-emerald-500 rounded-3xl max-w-md w-full p-6 shadow-2xl flex flex-col items-center text-center gap-4">
+      <div class="text-4xl">🔑</div>
+      <h2 class="text-2xl font-bold text-emerald-950">Speichercode laden</h2>
+      <input id="input-load-code" type="text" placeholder="LIL-..."
+        class="w-full math-font text-center text-base font-bold px-4 py-3 rounded-2xl border-2 border-emerald-400 bg-emerald-50 text-emerald-950 focus:outline-none focus:border-emerald-600" />
+      <div id="load-feedback" class="hidden text-sm font-bold"></div>
+      <div class="flex gap-3 w-full">
+        <button type="button" onclick="closeLoadCodeModal()"
+          class="flex-1 py-3 px-4 rounded-2xl bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-900 font-bold text-base transition cursor-pointer">
+          Abbrechen
+        </button>
+        <button type="button" onclick="loadSaveCode()"
+          class="flex-1 py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-base border-2 border-emerald-300 shadow transition cursor-pointer">
+          Laden
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: TROPHÄEN-ÜBERSICHT (6 WALD-TROPHÄEN)                           -->
+  <!-- ===================================================================== -->
+  <div id="modal-trophies" class="hidden fixed inset-0 z-50 bg-emerald-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-gradient-to-b from-amber-50 via-yellow-50 to-emerald-50 border-4 border-amber-400 rounded-3xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl flex flex-col gap-4 max-h-[88dvh] overflow-y-auto level-scroll">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="text-4xl sm:text-5xl">🏆</span>
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-amber-950">Lillis Trophäen</h2>
+            <p id="trophies-modal-subtitle" class="text-sm sm:text-base font-bold text-emerald-800">0 von 6 Trophäen gesammelt</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeTrophiesModal()" aria-label="Trophäen schließen"
+          class="w-11 h-11 rounded-2xl bg-slate-200 hover:bg-slate-300 active:scale-95 text-slate-800 font-bold text-xl flex items-center justify-center cursor-pointer">
+          ✕
+        </button>
+      </div>
+
+      <div id="trophies-modal-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+      <button type="button" onclick="closeTrophiesModal()"
+        class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-lg border-2 border-white shadow cursor-pointer">
+        Schließen
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: GOLDENE WALDSCHATZTRUHE                                        -->
+  <!-- ===================================================================== -->
+  <div id="modal-treasure" class="hidden fixed inset-0 z-50 bg-emerald-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-gradient-to-b from-amber-50 via-yellow-100 to-amber-200 border-4 border-amber-400 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl flex flex-col items-center text-center gap-4 anim-success">
+      <div class="w-28 h-28 sm:w-32 sm:h-32 flex items-center justify-center bg-white/85 rounded-full border-4 border-amber-300 shadow-inner">
+        <svg viewBox="0 0 120 120" class="w-24 h-24">
+          <circle cx="60" cy="60" r="52" fill="#fef08a" opacity="0.65" />
+          <path d="M22,52 Q60,18 98,52 L92,62 L28,62 Z" fill="#b45309" stroke="#78350f" stroke-width="3" />
+          <path d="M28,52 Q60,26 92,52" fill="none" stroke="#fbbf24" stroke-width="4" />
+          <circle cx="45" cy="58" r="8" fill="#facc15" stroke="#ca8a04" stroke-width="2" />
+          <circle cx="60" cy="55" r="9" fill="#fde047" stroke="#ca8a04" stroke-width="2" />
+          <circle cx="75" cy="58" r="8" fill="#facc15" stroke="#ca8a04" stroke-width="2" />
+          <rect x="24" y="58" width="72" height="42" rx="6" fill="#d97706" stroke="#78350f" stroke-width="3" />
+          <rect x="24" y="58" width="10" height="42" fill="#fbbf24" stroke="#78350f" stroke-width="2" />
+          <rect x="86" y="58" width="10" height="42" fill="#fbbf24" stroke="#78350f" stroke-width="2" />
+          <rect x="52" y="54" width="16" height="16" rx="3" fill="#fde047" stroke="#78350f" stroke-width="2.5" />
+          <circle cx="60" cy="62" r="2.5" fill="#78350f" />
+        </svg>
+      </div>
+
+      <h2 class="text-3xl sm:text-4xl font-bold text-amber-900">Waldschatz gefunden!</h2>
+      <div id="treasure-stars" class="flex items-center justify-center gap-3 text-5xl"></div>
+      <p id="treasure-points-text" class="text-xl font-bold text-emerald-950"></p>
+
+      <div class="w-full bg-white/90 border-2 border-amber-300 rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+        <code id="treasure-save-code" class="math-font text-sm sm:text-base font-bold text-emerald-950 truncate">LIL-00-1.1.0.00</code>
+        <button type="button" onclick="copySaveCode()"
+          class="px-3 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-xs sm:text-sm border border-amber-500 cursor-pointer shrink-0">
+          📋 Kopieren
+        </button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 w-full pt-1">
+        <button type="button" onclick="closeTreasureModal(); showLevelSelect(state.currentMode);"
+          class="flex-1 py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-lg border-2 border-white shadow cursor-pointer">
+          🗺️ Waldweg
+        </button>
+        <button type="button" onclick="startNextLevel()"
+          class="flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-b from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 active:scale-95 text-emerald-950 font-bold text-lg border-2 border-white shadow-lg cursor-pointer">
+          Weiter ➡️
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast-Banner nach dem Kopieren -->
+  <div id="toast-copy" class="hidden fixed bottom-12 left-1/2 -translate-x-1/2 z-50 bg-emerald-900 text-amber-200 border-2 border-amber-400 px-5 py-2 rounded-full font-bold text-sm sm:text-base shadow-xl">
+    📋 Speichercode wurde kopiert!
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIK                                                      -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'lillis_waldabenteuer_plus_zahlenstrahl_v2';
+
+    const state = {
+      points: 0,
+      muted: false,
+      currentScreen: 'start',
+      currentMode: 1, // 1 = Zahlenstrahl -> Plusaufgabe, 2 = Plusaufgabe -> Zahlenstrahl
+      currentLevel: 1,
+      unlockedLevels: { 1: 1, 2: 1 },
+      levelStars: { 1: {}, 2: {} }
+    };
+
+    const session = {
+      tasks: [],
+      currentIndex: 0,
+      attempts: 0,
+      levelPoints: 0,
+      taskResults: [],
+      currentHint: null,
+      slots: [null, null, null],
+      activeSlot: 0,
+      options: [],
+      wrongOptions: new Set(),
+      isTransitioning: false,
+      clearTimer: null
+    };
+
+    const GERMAN_NUMBERS = [
+      'null', 'eins', 'zwei', 'drei', 'vier',
+      'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn'
+    ];
+
+    /* ------------------------------------------------------------------- */
+    /* Initialisierung                                                     */
+    /* ------------------------------------------------------------------- */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStateFromStorage();
+      createForestParticles();
+      buildDigitPad();
+      updateNavbarStats();
+      updateAllSaveCodeDisplays();
+    });
+
+    /* ------------------------------------------------------------------- */
+    /* Speichern & kurzer Base36-Speichercode                              */
+    /* ------------------------------------------------------------------- */
+    function saveStateToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          points: state.points,
+          muted: state.muted,
+          unlockedLevels: state.unlockedLevels,
+          levelStars: state.levelStars
+        }));
+      } catch (e) {}
+      updateAllSaveCodeDisplays();
+    }
+
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.points === 'number') state.points = parsed.points;
+          if (typeof parsed.muted === 'boolean') state.muted = parsed.muted;
+          if (parsed.unlockedLevels) state.unlockedLevels = { ...state.unlockedLevels, ...parsed.unlockedLevels };
+          if (parsed.levelStars) state.levelStars = { ...state.levelStars, ...parsed.levelStars };
+        }
+      } catch (e) {}
+      updateSoundIcon();
+      updateAllSaveCodeDisplays();
+    }
+
+    function generateSaveCode() {
+      const p = Math.max(0, Math.min(46655, Math.floor(state.points || 0)));
+      const u1 = Math.max(1, Math.min(1295, Math.floor(state.unlockedLevels[1] || 1)));
+      const u2 = Math.max(1, Math.min(1295, Math.floor(state.unlockedLevels[2] || 1)));
+      const s1 = Math.max(0, Math.min(1295, Object.values(state.levelStars[1] || {}).reduce((a, b) => a + (Number(b) || 0), 0)));
+      const s2 = Math.max(0, Math.min(1295, Object.values(state.levelStars[2] || {}).reduce((a, b) => a + (Number(b) || 0), 0)));
+
+      const pStr = p.toString(36).toUpperCase().padStart(2, '0');
+      const body = `${pStr}-${u1.toString(36).toUpperCase()}.${u2.toString(36).toUpperCase()}.${s1.toString(36).toUpperCase()}.${s2.toString(36).toUpperCase()}`;
+      const checksum = ((p + u1 * 3 + u2 * 5 + s1 * 7 + s2 * 11) % 36).toString(36).toUpperCase();
+      return `LIL-${body}${checksum}`;
+    }
+
+    function updateAllSaveCodeDisplays() {
+      const code = generateSaveCode();
+      ['footer-save-code', 'exit-modal-save-code', 'treasure-save-code'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = code;
+      });
+    }
+
+    function copySaveCode() {
+      const code = generateSaveCode();
+      const tempInput = document.createElement('textarea');
+      tempInput.value = code;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+      } catch (err) {}
+      document.body.removeChild(tempInput);
+
+      const toast = document.getElementById('toast-copy');
+      if (toast) {
+        toast.classList.remove('hidden');
+        clearTimeout(copySaveCode._timer);
+        copySaveCode._timer = setTimeout(() => toast.classList.add('hidden'), 2200);
+      }
+    }
+
+    function openLoadCodeModal() {
+      document.getElementById('input-load-code').value = '';
+      const fb = document.getElementById('load-feedback');
+      fb.classList.add('hidden');
+      document.getElementById('modal-load-code').classList.remove('hidden');
+    }
+
+    function closeLoadCodeModal() {
+      document.getElementById('modal-load-code').classList.add('hidden');
+    }
+
+    function loadSaveCode() {
+      const input = document.getElementById('input-load-code');
+      const fb = document.getElementById('load-feedback');
+      const val = (input.value || '').trim();
+      if (!val.toUpperCase().startsWith('LIL-')) {
+        fb.textContent = 'Ungültiger Code.';
+        fb.className = 'text-sm font-bold text-rose-700';
+        fb.classList.remove('hidden');
+        return;
+      }
+
+      const rawBody = val.slice(4).trim();
+      const match = rawBody.toUpperCase().match(/^([0-9A-Z]+)-([0-9A-Z]+)\.([0-9A-Z]+)\.([0-9A-Z]+)\.([0-9A-Z]+)([0-9A-Z])$/);
+
+      if (match) {
+        const p = parseInt(match[1], 36);
+        const u1 = parseInt(match[2], 36);
+        const u2 = parseInt(match[3], 36);
+        const s1 = parseInt(match[4], 36);
+        const s2 = parseInt(match[5], 36);
+        const chk = match[6];
+        const expectedChk = ((p + u1 * 3 + u2 * 5 + s1 * 7 + s2 * 11) % 36).toString(36).toUpperCase();
+
+        if (chk === expectedChk && !Number.isNaN(p) && u1 >= 1 && u2 >= 1) {
+          const rebuildStars = (total, maxLvl) => {
+            const map = {};
+            let rem = total;
+            for (let l = 1; l < maxLvl && rem > 0; l++) {
+              const take = Math.min(3, rem);
+              map[l] = take;
+              rem -= take;
+            }
+            if (rem > 0) map[maxLvl] = Math.min(3, rem);
+            return map;
+          };
+
+          state.points = p;
+          state.unlockedLevels = { 1: u1, 2: u2 };
+          state.levelStars = { 1: rebuildStars(s1, u1), 2: rebuildStars(s2, u2) };
+          saveStateToStorage();
+          updateNavbarStats();
+          if (state.currentScreen === 'levels') renderLevelPath();
+          fb.textContent = 'Spielstand geladen!';
+          fb.className = 'text-sm font-bold text-emerald-700';
+          fb.classList.remove('hidden');
+          playTone('success');
+          setTimeout(closeLoadCodeModal, 900);
+          return;
+        }
+      }
+
+      // Abwärtskompatibilität für ältere Base64-JSON-Codes
+      try {
+        const data = JSON.parse(atob(rawBody));
+        if (typeof data.p === 'number' && data.u && data.s) {
+          state.points = data.p;
+          state.unlockedLevels = data.u;
+          state.levelStars = data.s;
+          saveStateToStorage();
+          updateNavbarStats();
+          if (state.currentScreen === 'levels') renderLevelPath();
+          fb.textContent = 'Spielstand geladen!';
+          fb.className = 'text-sm font-bold text-emerald-700';
+          fb.classList.remove('hidden');
+          playTone('success');
+          setTimeout(closeLoadCodeModal, 900);
+          return;
+        }
+      } catch (e) {}
+
+      fb.textContent = 'Code konnte nicht gelesen werden.';
+      fb.className = 'text-sm font-bold text-rose-700';
+      fb.classList.remove('hidden');
+    }
+
+    /* ------------------------------------------------------------------- */
+    /* Soundeffekte (OHNE "Flup"-Klickgeräusch) & Sprachausgabe            */
+    /* ------------------------------------------------------------------- */
+    let audioCtx = null;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function toggleMute() {
+      state.muted = !state.muted;
+      updateSoundIcon();
+      saveStateToStorage();
+      if (state.muted && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function updateSoundIcon() {
+      const btn = document.getElementById('btn-sound-toggle');
+      if (btn) btn.textContent = state.muted ? '🔇' : '🔊';
+    }
+
+    function playTone(type) {
+      if (state.muted) return;
+      ensureAudioCtx();
+      if (!audioCtx) return;
+
+      const now = audioCtx.currentTime;
+      if (type === 'success') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.1);
+        osc.frequency.setValueAtTime(783.99, now + 0.2);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.start(now);
+        osc.stop(now + 0.44);
+      } else if (type === 'error') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(165, now + 0.22);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.27);
+      } else if (type === 'fanfare') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = 'triangle';
+          o.connect(g);
+          g.connect(audioCtx.destination);
+          const t = now + idx * 0.11;
+          o.frequency.setValueAtTime(freq, t);
+          g.gain.setValueAtTime(0.18, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+          o.start(t);
+          o.stop(t + 0.36);
+        });
+      }
+    }
+
+    function speakText(text) {
+      if (state.muted || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'de-DE';
+        utter.rate = 0.92;
+        utter.pitch = 1.06;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function speakCurrentTask() {
+      const task = session.tasks[session.currentIndex];
+      if (!task) return;
+      let baseText = '';
+      if (state.currentMode === 1) {
+        baseText = 'Schau dir den Zahlenstrahl an. Wie heißt die Plusaufgabe?';
+      } else {
+        baseText = `Welcher Zahlenstrahl passt zu ${GERMAN_NUMBERS[task.a]} plus ${GERMAN_NUMBERS[task.b]} gleich ${GERMAN_NUMBERS[task.c]}?`;
+      }
+      if (session.currentHint) {
+        speakText(`${baseText} ${session.currentHint}`);
+      } else {
+        speakText(baseText);
+      }
+    }
+
+    /* ------------------------------------------------------------------- */
+    /* Partikel & Navigation                                               */
+    /* ------------------------------------------------------------------- */
+    function createForestParticles() {
+      const layer = document.getElementById('particles-layer');
+      layer.innerHTML = '';
+      for (let i = 0; i < 12; i++) {
+        const p = document.createElement('div');
+        p.className = 'forest-particle';
+        const size = 8 + Math.floor(Math.random() * 14);
+        p.style.width = `${size}px`;
+        p.style.height = `${size}px`;
+        p.style.left = `${Math.random() * 96}%`;
+        p.style.animationDuration = `${10 + Math.random() * 12}s`;
+        p.style.animationDelay = `${Math.random() * 8}s`;
+        layer.appendChild(p);
+      }
+    }
+
+    function switchScreen(screenName) {
+      state.currentScreen = screenName;
+      ['start', 'modes', 'levels', 'game'].forEach(s => {
+        document.getElementById(`screen-${s}`).classList.add('hidden');
+      });
+      document.getElementById(`screen-${screenName}`).classList.remove('hidden');
+
+      const navbar = document.getElementById('top-navbar');
+      const levelPathBtn = document.getElementById('btn-level-path');
+      const centerTitle = document.getElementById('nav-center-title');
+
+      if (screenName === 'start') {
+        navbar.classList.add('hidden');
+      } else {
+        navbar.classList.remove('hidden');
+      }
+
+      // Navigationsleiste in Stufe 2 passend Lila
+      navbar.classList.remove('nav-theme-default', 'nav-theme-mode2');
+      if ((screenName === 'levels' || screenName === 'game') && state.currentMode === 2) {
+        navbar.classList.add('nav-theme-mode2');
+      } else {
+        navbar.classList.add('nav-theme-default');
+      }
+
+      if (screenName === 'game') {
+        levelPathBtn.classList.remove('hidden');
+      } else {
+        levelPathBtn.classList.add('hidden');
+      }
+
+      if (screenName === 'modes') {
+        centerTitle.innerHTML = '<span class="text-base sm:text-xl font-bold text-white">Lillis Waldabenteuer</span>';
+      } else if (screenName === 'levels') {
+        const label = state.currentMode === 1 ? 'Vom Zahlenstrahl zur Plusaufgabe' : 'Von der Plusaufgabe zum Zahlenstrahl';
+        centerTitle.innerHTML = `<span class="text-sm sm:text-lg font-bold text-white">${label}</span>`;
+      } else if (screenName === 'game') {
+        centerTitle.innerHTML = `<span class="text-base sm:text-xl font-bold text-white">Level <span class="math-font">${state.currentLevel}</span></span>`;
+      }
+
+      updateNavbarStats();
+      updateAllSaveCodeDisplays();
+    }
+
+    function startApp() {
+      showModeSelect();
+    }
+
+    function showModeSelect() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      closeTreasureModal();
+      switchScreen('modes');
+    }
+
+    function goToModeSelect() {
+      showModeSelect();
+    }
+
+    function goToCurrentModeLevelPath() {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      closeTreasureModal();
+      showLevelSelect(state.currentMode);
+    }
+
+    function openExitModal() {
+      updateAllSaveCodeDisplays();
+      document.getElementById('modal-exit').classList.remove('hidden');
+    }
+
+    function closeExitModal() {
+      document.getElementById('modal-exit').classList.add('hidden');
+    }
+
+    function confirmExitToStart() {
+      closeExitModal();
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      closeTreasureModal();
+      switchScreen('start');
+    }
+
+    function selectMode(mode) {
+      state.currentMode = mode;
+      showLevelSelect(mode);
+    }
+
+    function showLevelSelect(mode) {
+      state.currentMode = mode;
+      switchScreen('levels');
+
+      const iconEl = document.getElementById('level-mode-icon');
+      const titleEl = document.getElementById('level-mode-title');
+      const bgEl = document.getElementById('level-bg-illustration');
+
+      if (mode === 1) {
+        iconEl.textContent = '🐸';
+        titleEl.textContent = 'Vom Zahlenstrahl zur Plusaufgabe';
+        bgEl.className = 'absolute inset-0 pointer-events-none z-0 bg-sunny-meadow';
+        bgEl.innerHTML = getSunnyMeadowSceneSVG();
+      } else {
+        iconEl.textContent = '🎯';
+        titleEl.textContent = 'Von der Plusaufgabe zum Zahlenstrahl';
+        bgEl.className = 'absolute inset-0 pointer-events-none z-0 bg-golden-glade';
+        bgEl.innerHTML = getGoldenGladeSceneSVG();
+      }
+
+      renderLevelPath();
+    }
+
+    /* ------------------------------------------------------------------- */
+    /* Wald-Kulissen SVG                                                   */
+    /* ------------------------------------------------------------------- */
+    function getSunnyMeadowSceneSVG() {
+      return `
+        <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" class="w-full h-full opacity-95">
+          <polygon points="180,0 340,0 560,800 80,800" fill="#fef9c3" opacity="0.35" />
+          <polygon points="660,0 820,0 1060,800 500,800" fill="#fef9c3" opacity="0.28" />
+          <path d="M0,620 Q320,560 640,625 T1200,595 L1200,800 L0,800 Z" fill="#86efac" />
+          <path d="M0,685 Q420,730 840,670 T1200,700 L1200,800 L0,800 Z" fill="#4ade80" opacity="0.85" />
+          <g transform="translate(50, 440)">
+            <rect x="52" y="140" width="22" height="75" rx="6" fill="#92400e" />
+            <circle cx="63" cy="105" r="65" fill="#22c55e" />
+            <circle cx="30" cy="125" r="45" fill="#16a34a" />
+            <circle cx="96" cy="125" r="45" fill="#4ade80" />
+          </g>
+          <g transform="translate(970, 430)">
+            <rect x="65" y="150" width="22" height="80" rx="6" fill="#92400e" />
+            <polygon points="76,20 20,115 132,115" fill="#15803d" />
+            <polygon points="76,65 10,165 142,165" fill="#16a34a" />
+          </g>
+        </svg>`;
+    }
+
+    function getGoldenGladeSceneSVG() {
+      return `
+        <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" class="w-full h-full opacity-95">
+          <polygon points="240,0 440,0 680,800 120,800" fill="#ffffff" opacity="0.35" />
+          <polygon points="740,0 910,0 1140,800 600,800" fill="#ffffff" opacity="0.28" />
+          <path d="M0,640 Q360,590 720,645 T1200,615 L1200,800 L0,800 Z" fill="#bef264" />
+          <path d="M0,700 Q450,660 900,715 T1200,690 L1200,800 L0,800 Z" fill="#86efac" />
+          <g transform="translate(65, 460)">
+            <rect x="48" y="130" width="20" height="70" rx="5" fill="#78350f" />
+            <circle cx="58" cy="95" r="58" fill="#f59e0b" />
+            <circle cx="28" cy="115" r="40" fill="#fbbf24" />
+            <circle cx="88" cy="115" r="40" fill="#ea580c" />
+          </g>
+          <g transform="translate(980, 450)">
+            <rect x="52" y="135" width="20" height="75" rx="5" fill="#78350f" />
+            <circle cx="62" cy="100" r="60" fill="#eab308" />
+            <circle cx="32" cy="120" r="42" fill="#f97316" />
+            <circle cx="92" cy="120" r="42" fill="#84cc16" />
+          </g>
+        </svg>`;
+    }
+
+    /* ------------------------------------------------------------------- */
+    /* Level-Pfad & Trophäen                                               */
+    /* ------------------------------------------------------------------- */
+    function renderLevelPath() {
+      const wrapper = document.getElementById('level-nodes-wrapper');
+      wrapper.innerHTML = '';
+
+      const unlocked = state.unlockedLevels[state.currentMode] || 1;
+      const totalVisible = Math.max(8, unlocked + 3);
+
+      for (let lvl = 1; lvl <= totalVisible; lvl++) {
+        const isUnlocked = lvl <= unlocked;
+        const stars = (state.levelStars[state.currentMode] && state.levelStars[state.currentMode][lvl]) || 0;
+        const offsetPercent = Math.sin((lvl - 1) * 0.95) * 26;
+
+        const row = document.createElement('div');
+        row.className = 'w-full flex flex-col items-center relative';
+
+        if (lvl < totalVisible) {
+          const connector = document.createElement('div');
+          connector.className = 'h-7 w-2.5 rounded-full bg-amber-100/90 border border-amber-300 my-1 shadow-sm';
+          connector.style.transform = `translateX(${offsetPercent * 0.65}%)`;
+          row.appendChild(connector);
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.style.transform = `translateX(${offsetPercent}%)`;
+        btn.disabled = !isUnlocked;
+
+        if (isUnlocked) {
+          const isCurrent = lvl === unlocked;
+          btn.onclick = () => startLevel(lvl);
+          btn.className = `w-24 h-24 sm:w-28 sm:h-28 rounded-full flex flex-col items-center justify-center border-4 shadow-xl transition-all active:scale-95 cursor-pointer ${
+            isCurrent
+              ? 'bg-gradient-to-b from-amber-300 to-orange-400 border-white text-emerald-950 scale-105'
+              : state.currentMode === 2
+                ? 'bg-gradient-to-b from-purple-500 to-purple-700 border-white text-white hover:scale-105'
+                : 'bg-gradient-to-b from-emerald-400 to-green-600 border-white text-white hover:scale-105'
+          }`;
+
+          let starRow = '';
+          for (let s = 1; s <= 3; s++) {
+            starRow += `<span class="text-sm sm:text-base ${s <= stars ? 'opacity-100' : 'opacity-30'}">⭐</span>`;
+          }
+
+          btn.innerHTML = `
+            <span class="text-xs font-bold uppercase tracking-wider opacity-90">Level</span>
+            <span class="math-font text-3xl sm:text-4xl font-bold leading-none my-0.5">${lvl}</span>
+            <div class="flex items-center gap-0.5 mt-0.5">${starRow}</div>`;
+        } else {
+          btn.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-stone-200/90 border-4 border-white text-stone-500 flex flex-col items-center justify-center shadow-md opacity-90 cursor-not-allowed';
+          btn.innerHTML = `
+            <span class="text-2xl sm:text-3xl">🔒</span>
+            <span class="math-font text-base font-bold mt-0.5">${lvl}</span>`;
+        }
+
+        row.prepend(btn);
+        wrapper.appendChild(row);
+      }
+    }
+
+    function getTrophiesData() {
+      const m1Stars = Object.values(state.levelStars[1] || {}).reduce((sum, v) => sum + (Number(v) || 0), 0);
+      const m2Stars = Object.values(state.levelStars[2] || {}).reduce((sum, v) => sum + (Number(v) || 0), 0);
+      const totalStars = m1Stars + m2Stars;
+      const completedLevels = Object.keys(state.levelStars[1] || {}).length + Object.keys(state.levelStars[2] || {}).length;
+
+      return [
+        { icon: '🌱', title: 'Wald-Entdecker', desc: 'Erstes Level abgeschlossen', unlocked: completedLevels >= 1 },
+        { icon: '🐸', title: 'Sprung-Profi', desc: '6 Sterne in Stufe 1 gesammelt', unlocked: m1Stars >= 6 },
+        { icon: '🎯', title: 'Zahlenstrahl-Meister', desc: '6 Sterne in Stufe 2 gesammelt', unlocked: m2Stars >= 6 },
+        { icon: '🌟', title: 'Sternensammler', desc: '50 Punkte erreicht', unlocked: state.points >= 50 },
+        { icon: '👑', title: 'Waldkönig', desc: '150 Punkte erreicht', unlocked: state.points >= 150 },
+        { icon: '🏆', title: 'Goldpokal', desc: '15 Sterne gesammelt', unlocked: totalStars >= 15 }
+      ];
+    }
+
+    function openTrophiesModal() {
+      const list = getTrophiesData();
+      const earned = list.filter(t => t.unlocked).length;
+      document.getElementById('trophies-modal-subtitle').textContent = `${earned} von ${list.length} Trophäen gesammelt`;
+
+      const grid = document.getElementById('trophies-modal-grid');
+      grid.innerHTML = '';
+
+      list.forEach(t => {
+        const card = document.createElement('div');
+        card.className = `rounded-2xl p-3.5 border-2 flex items-center gap-3 shadow-sm ${
+          t.unlocked
+            ? 'bg-white border-amber-400 text-emerald-950'
+            : 'bg-white/60 border-slate-300 text-slate-500 opacity-75'
+        }`;
+        card.innerHTML = `
+          <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl shrink-0 ${
+            t.unlocked ? 'bg-amber-100 border-2 border-amber-300' : 'bg-slate-200'
+          }">${t.unlocked ? t.icon : '🔒'}</div>
+          <div class="min-w-0">
+            <h3 class="text-base sm:text-lg font-bold leading-tight">${t.title}</h3>
+            <p class="text-xs sm:text-sm font-bold mt-0.5 ${t.unlocked ? 'text-emerald-700' : 'text-slate-500'}">${t.desc}</p>
+          </div>`;
+        grid.appendChild(card);
+      });
+
+      document.getElementById('modal-trophies').classList.remove('hidden');
+    }
+
+    function closeTrophiesModal() {
+      document.getElementById('modal-trophies').classList.add('hidden');
+    }
+
+    function updateNavbarStats() {
+      document.getElementById('nav-points').textContent = state.points;
+      const trophiesEl = document.getElementById('nav-trophies-count');
+      if (trophiesEl) {
+        trophiesEl.textContent = getTrophiesData().filter(t => t.unlocked).length;
+      }
+    }
+
+    /* ------------------------------------------------------------------- */
+    /* Aufgabengenerierung (0–10) & Level-Steuerung                        */
+    /* ------------------------------------------------------------------- */
+    function generateLevelTasks(level) {
+      const pairs = [];
+      for (let a = 0; a <= 9; a++) {
+        for (let b = 1; b <= 10 - a; b++) {
+          if (level === 1 && a === 0) continue;
+          pairs.push({ a, b, c: a + b });
+        }
+      }
+      for (let i = pairs.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pairs[i], pairs[j]] = [pairs[j], pairs[i]];
+      }
+      return pairs.slice(0, 6);
+    }
+
+    function startLevel(level) {
+      state.currentLevel = level;
+      session.tasks = generateLevelTasks(level);
+      session.currentIndex = 0;
+      session.levelPoints = 0;
+      session.taskResults = Array(6).fill('pending');
+
+      switchScreen('game');
+
+      const card = document.getElementById('task-card');
+      const m1Work = document.getElementById('mode-1-workspace');
+      const m2Work = document.getElementById('mode-2-workspace');
+      const instr = document.getElementById('task-instruction-text');
+      const inlineEqBox = document.getElementById('mode-2-inline-eq-box');
+
+      if (state.currentMode === 1) {
+        card.className = 'w-full max-w-5xl h-full min-h-0 rounded-3xl p-3 sm:p-4 lg:p-5 flex flex-col justify-between transition-all relative overflow-hidden card-mode-1';
+        m1Work.classList.remove('hidden');
+        m2Work.classList.add('hidden');
+        inlineEqBox.classList.add('hidden');
+        instr.textContent = 'Schau dir den Zahlenstrahl an. Wie heißt die Plusaufgabe?';
+      } else {
+        card.className = 'w-full max-w-5xl h-full min-h-0 rounded-3xl p-3 sm:p-4 lg:p-5 flex flex-col justify-between transition-all relative overflow-hidden card-mode-2';
+        m1Work.classList.add('hidden');
+        m2Work.classList.remove('hidden');
+        inlineEqBox.classList.remove('hidden');
+        instr.textContent = 'Welcher Zahlenstrahl passt?';
+      }
+
+      renderTask();
+    }
+
+    function startNextLevel() {
+      closeTreasureModal();
+      startLevel(state.currentLevel + 1);
+    }
+
+    function renderTask() {
+      clearTimeout(session.clearTimer);
+      session.attempts = 0;
+      session.currentHint = null;
+      session.isTransitioning = false;
+      session.wrongOptions = new Set();
+      clearFeedback();
+      renderProgressDots();
+
+      const task = session.tasks[session.currentIndex];
+
+      if (state.currentMode === 1) {
+        session.slots = [null, null, null];
+        session.activeSlot = 0;
+        updateSlotUI();
+        document.getElementById('mode-1-numberline').innerHTML =
+          createNumberLineSVG(task.a, task.b, '#2563eb', true, 'max-h-[120px]');
+      } else {
+        document.getElementById('mode-2-equation').textContent = `${task.a} + ${task.b} = ${task.c}`;
+        buildMode2Options(task);
+      }
+
+      setTimeout(() => speakCurrentTask(), 240);
+    }
+
+    function renderProgressDots() {
+      const container = document.getElementById('progress-dots');
+      container.innerHTML = '';
+      for (let i = 0; i < 6; i++) {
+        const dot = document.createElement('div');
+        const status = session.taskResults[i];
+        let cls = 'bg-slate-300 border-slate-400';
+        if (status === 'perfect') cls = 'bg-amber-400 border-amber-500 scale-110';
+        else if (status === 'good') cls = 'bg-emerald-500 border-emerald-600';
+        else if (status === 'done') cls = 'bg-lime-500 border-lime-600';
+        else if (i === session.currentIndex) cls = 'bg-white border-emerald-600 ring-2 ring-emerald-300 scale-110';
+        dot.className = `w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full border-2 transition-all ${cls}`;
+        container.appendChild(dot);
+      }
+    }
+
+    function createNumberLineSVG(startNum, jumpsCount, arcColor, animate, maxHeightClass) {
+      const width = 760;
+      const height = 106;
+      const startX = 42;
+      const endX = 702;
+      const step = (endX - startX) / 10;
+      const lineY = 64;
+
+      let svg = `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="xMidYMid meet" class="w-full h-full ${maxHeightClass} overflow-visible select-none">`;
+
+      for (let i = 0; i < jumpsCount; i++) {
+        const x1 = startX + (startNum + i) * step;
+        const x2 = startX + (startNum + i + 1) * step;
+        const midX = (x1 + x2) / 2;
+        const peakY = lineY - 44;
+        const delayStyle = animate ? `style="animation-delay: ${i * 0.08}s"` : '';
+        const animClass = animate ? 'jump-arc' : '';
+        svg += `<path class="${animClass}" ${delayStyle} d="M ${x1 + 2} ${lineY - 4} Q ${midX} ${peakY} ${x2 - 2} ${lineY - 4}" fill="none" stroke="${arcColor}" stroke-width="4.5" stroke-linecap="round" />`;
+        if (i === jumpsCount - 1) {
+          svg += `<polygon points="${x2 - 2},${lineY - 3} ${x2 - 10},${lineY - 11} ${x2 - 1},${lineY - 13}" fill="${arcColor}" />`;
+        }
+      }
+
+      svg += `<line x1="${startX - 10}" y1="${lineY}" x2="${endX + 24}" y2="${lineY}" stroke="#0f172a" stroke-width="3.5" stroke-linecap="round" />`;
+      svg += `<polygon points="${endX + 22},${lineY - 7} ${endX + 38},${lineY} ${endX + 22},${lineY + 7}" fill="#0f172a" />`;
+
+      for (let n = 0; n <= 10; n++) {
+        const x = startX + n * step;
+        svg += `<line x1="${x}" y1="${lineY - 9}" x2="${x}" y2="${lineY + 9}" stroke="#0f172a" stroke-width="3" stroke-linecap="round" />`;
+        svg += `<text x="${x}" y="${lineY + 33}" text-anchor="middle" fill="#0f172a" font-size="25" font-weight="700" class="num-label">${n}</text>`;
+      }
+
+      svg += '</svg>';
+      return svg;
+    }
+
+    /* ------------------------------------------------------------------- */
+    /* Modus 1: Ziffern-Pad 0–10 & Slots                                   */
+    /* ------------------------------------------------------------------- */
+    function buildDigitPad() {
+      const pad = document.getElementById('digit-pad');
+      pad.innerHTML = '';
+      for (let d = 0; d <= 10; d++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = d;
+        btn.onclick = () => onDigitPress(d);
+        btn.className = 'math-font h-12 sm:h-14 md:h-16 rounded-2xl bg-white hover:bg-emerald-50 active:bg-amber-200 active:scale-95 border-2 border-b-4 border-emerald-300 text-2xl sm:text-3xl font-bold text-emerald-950 shadow-sm transition-all flex items-center justify-center cursor-pointer';
+        pad.appendChild(btn);
+      }
+    }
+
+    function selectSlot(idx) {
+      if (session.isTransitioning) return;
+      clearTimeout(session.clearTimer);
+      session.activeSlot = idx;
+      updateSlotUI();
+    }
+
+    function onDigitPress(digit) {
+      if (session.isTransitioning) return;
+      clearTimeout(session.clearTimer);
+      clearFeedback();
+      session.slots[session.activeSlot] = digit;
+      if (session.activeSlot < 2) session.activeSlot++;
+      updateSlotUI();
+    }
+
+    function updateSlotUI() {
+      for (let i = 0; i < 3; i++) {
+        const el = document.getElementById(`slot-${i}`);
+        const val = session.slots[i];
+        el.textContent = val !== null ? val : '?';
+
+        if (i === session.activeSlot) {
+          el.className = 'math-font w-16 h-16 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl text-3xl sm:text-5xl font-bold bg-amber-50 border-4 border-emerald-600 ring-4 ring-amber-300 text-emerald-950 shadow-lg flex items-center justify-center transition-all scale-105 cursor-pointer';
+        } else if (val !== null) {
+          el.className = 'math-font w-16 h-16 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl text-3xl sm:text-5xl font-bold bg-white border-4 border-emerald-400 text-emerald-950 shadow-md flex items-center justify-center transition-all cursor-pointer';
+        } else {
+          el.className = 'math-font w-16 h-16 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl text-3xl sm:text-5xl font-bold bg-white/85 border-4 border-emerald-200 text-slate-400 shadow-sm flex items-center justify-center transition-all cursor-pointer';
+        }
+      }
+    }
+
+    function checkMode1Answer() {
+      if (session.isTransitioning) return;
+      clearTimeout(session.clearTimer);
+
+      if (session.slots.some(v => v === null)) {
+        const msg = 'Fülle zuerst alle drei Felder aus!';
+        session.currentHint = msg;
+        showFeedback(msg, 'info');
+        playTone('error');
+        setTimeout(() => speakText(msg), 200);
+        session.activeSlot = session.slots.findIndex(v => v === null);
+        updateSlotUI();
+        return;
+      }
+
+      const task = session.tasks[session.currentIndex];
+      if (session.slots[0] === task.a && session.slots[1] === task.b && session.slots[2] === task.c) {
+        handleCorrectAnswer();
+        return;
+      }
+
+      session.attempts++;
+      playTone('error');
+
+      const card = document.getElementById('task-card');
+      card.classList.remove('anim-error');
+      void card.offsetWidth;
+      card.classList.add('anim-error');
+
+      const expected = [task.a, task.b, task.c];
+      let firstWrongSlot = -1;
+      for (let i = 0; i < 3; i++) {
+        const el = document.getElementById(`slot-${i}`);
+        if (session.slots[i] !== expected[i]) {
+          el.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-700');
+          if (firstWrongSlot === -1) firstWrongSlot = i;
+        } else {
+          el.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+        }
+      }
+
+      let hint = 'Schau noch einmal genau hin!';
+      if (session.slots[0] !== task.a) {
+        hint = 'Bei welcher Zahl geht es los? Das ist die erste Zahl der Plusaufgabe.';
+      } else if (session.slots[1] !== task.b) {
+        hint = 'Wie viele Sprünge sind es? Das ist die zweite Zahl der Plusaufgabe.';
+      } else if (session.slots[2] !== task.c) {
+        hint = 'Wo enden die Sprünge? Das ist das Ergebnis der Plusaufgabe.';
+      }
+
+      session.currentHint = hint;
+      showFeedback(hint, 'error');
+      setTimeout(() => speakText(hint), 220);
+
+      session.clearTimer = setTimeout(() => {
+        for (let i = 0; i < 3; i++) {
+          if (session.slots[i] !== expected[i]) session.slots[i] = null;
+        }
+        if (firstWrongSlot !== -1) session.activeSlot = firstWrongSlot;
+        updateSlotUI();
+      }, 900);
+    }
+
+    /* ------------------------------------------------------------------- */
+    /* Modus 2: 3 Zahlenstrahl-Karten in Beeren-Violett                    */
+    /* ------------------------------------------------------------------- */
+    function generateDistractors(a, b) {
+      const list = [];
+      const seen = new Set([`${a}-${b}`]);
+      const add = (ca, cb) => {
+        if (ca >= 0 && cb >= 1 && ca + cb <= 10) {
+          const key = `${ca}-${cb}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            list.push({ a: ca, b: cb });
+          }
+        }
+      };
+
+      add(a, b + 1);
+      add(a, b - 1);
+      add(b, a);
+      if (a > 0) add(0, a + b);
+      add(a + 1, b);
+      add(a - 1, b);
+
+      for (let fa = 0; fa <= 8 && list.length < 2; fa++) {
+        for (let fb = 1; fb <= 10 - fa && list.length < 2; fb++) {
+          add(fa, fb);
+        }
+      }
+      return list.slice(0, 2);
+    }
+
+    function buildMode2Options(task) {
+      const container = document.getElementById('mode-2-options');
+      container.innerHTML = '';
+
+      const distractors = generateDistractors(task.a, task.b);
+      const candidates = [
+        { a: task.a, b: task.b, isCorrect: true },
+        { a: distractors[0].a, b: distractors[0].b, isCorrect: false },
+        { a: distractors[1].a, b: distractors[1].b, isCorrect: false }
+      ];
+
+      for (let i = candidates.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+      }
+
+      session.options = candidates;
+
+      candidates.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `nl-option-${idx}`;
+        btn.onclick = () => selectMode2Option(idx);
+        btn.className = 'w-full h-full min-h-0 nl-option-default rounded-2xl px-3 py-1 sm:px-5 sm:py-1.5 shadow-sm transition-all flex items-center justify-center cursor-pointer overflow-hidden active:scale-[0.99]';
+        btn.innerHTML = createNumberLineSVG(opt.a, opt.b, '#7e22ce', false, 'max-h-[15vh]');
+        container.appendChild(btn);
+      });
+    }
+
+    function selectMode2Option(idx) {
+      if (session.isTransitioning || session.wrongOptions.has(idx)) return;
+      const opt = session.options[idx];
+      const btn = document.getElementById(`nl-option-${idx}`);
+
+      if (opt.isCorrect) {
+        btn.className = 'w-full h-full min-h-0 nl-option-correct rounded-2xl px-3 py-1 sm:px-5 sm:py-1.5 shadow-md transition-all flex items-center justify-center overflow-hidden';
+        btn.innerHTML = createNumberLineSVG(opt.a, opt.b, '#047857', false, 'max-h-[15vh]');
+        handleCorrectAnswer();
+      } else {
+        session.attempts++;
+        session.wrongOptions.add(idx);
+        btn.disabled = true;
+        playTone('error');
+        btn.className = 'w-full h-full min-h-0 nl-option-wrong rounded-2xl px-3 py-1 sm:px-5 sm:py-1.5 shadow-sm transition-all flex items-center justify-center anim-error overflow-hidden cursor-not-allowed';
+        btn.innerHTML = createNumberLineSVG(opt.a, opt.b, '#be123c', false, 'max-h-[15vh]');
+
+        const tipText = 'Die erste Zahl sagt dir, wo es los geht. Die zweite Zahl sagt dir, wie oft du springen musst.';
+        session.currentHint = tipText;
+        showFeedback(tipText, 'error');
+        setTimeout(() => speakText(tipText), 220);
+      }
+    }
+
+    /* ------------------------------------------------------------------- */
+    /* Auswertung & Schatztruhe                                            */
+    /* ------------------------------------------------------------------- */
+    function handleCorrectAnswer() {
+      session.isTransitioning = true;
+      session.currentHint = null;
+      playTone('success');
+
+      let earned = 0;
+      if (session.attempts === 0) {
+        earned = 10;
+        session.taskResults[session.currentIndex] = 'perfect';
+        showFeedback('Super! Direkt richtig! +10 🌟', 'success');
+      } else if (session.attempts === 1) {
+        earned = 5;
+        session.taskResults[session.currentIndex] = 'good';
+        showFeedback('Klasse gemacht! +5 ⭐', 'success');
+      } else {
+        earned = 0;
+        session.taskResults[session.currentIndex] = 'done';
+        showFeedback('Richtig gelöst! Weiter so!', 'success');
+      }
+
+      session.levelPoints += earned;
+      state.points += earned;
+      saveStateToStorage();
+      updateNavbarStats();
+      renderProgressDots();
+
+      if (state.currentMode === 1) {
+        for (let i = 0; i < 3; i++) {
+          const el = document.getElementById(`slot-${i}`);
+          el.className = 'math-font w-16 h-16 sm:w-20 sm:h-20 rounded-2xl sm:rounded-3xl text-3xl sm:text-5xl font-bold bg-emerald-100 border-4 border-emerald-500 text-emerald-900 shadow-md flex items-center justify-center transition-all';
+        }
+      }
+
+      const card = document.getElementById('task-card');
+      card.classList.remove('anim-success');
+      void card.offsetWidth;
+      card.classList.add('anim-success');
+
+      setTimeout(() => {
+        if (session.currentIndex < 5) {
+          session.currentIndex++;
+          renderTask();
+        } else {
+          finishLevel();
+        }
+      }, 1300);
+    }
+
+    function finishLevel() {
+      playTone('fanfare');
+
+      let stars = 1;
+      if (session.levelPoints >= 50) stars = 3;
+      else if (session.levelPoints >= 30) stars = 2;
+
+      const prevStars = (state.levelStars[state.currentMode] && state.levelStars[state.currentMode][state.currentLevel]) || 0;
+      if (!state.levelStars[state.currentMode]) state.levelStars[state.currentMode] = {};
+      state.levelStars[state.currentMode][state.currentLevel] = Math.max(prevStars, stars);
+
+      const currentUnlocked = state.unlockedLevels[state.currentMode] || 1;
+      if (state.currentLevel >= currentUnlocked) {
+        state.unlockedLevels[state.currentMode] = state.currentLevel + 1;
+      }
+
+      saveStateToStorage();
+      updateNavbarStats();
+      updateAllSaveCodeDisplays();
+
+      const starsEl = document.getElementById('treasure-stars');
+      starsEl.innerHTML = '';
+      for (let s = 1; s <= 3; s++) {
+        const span = document.createElement('span');
+        span.textContent = '⭐';
+        span.className = s <= stars ? 'opacity-100 scale-110' : 'opacity-25 grayscale';
+        starsEl.appendChild(span);
+      }
+
+      document.getElementById('treasure-points-text').innerHTML =
+        `Du hast <span class="math-font text-amber-700">${session.levelPoints}</span> Punkte gesammelt!`;
+
+      document.getElementById('modal-treasure').classList.remove('hidden');
+      speakText('Fantastisch! Du hast die goldene Waldschatztruhe geöffnet!');
+    }
+
+    function closeTreasureModal() {
+      document.getElementById('modal-treasure').classList.add('hidden');
+    }
+
+    function showFeedback(msg, type) {
+      const el = document.getElementById('feedback-text');
+      el.textContent = msg;
+      if (type === 'success') {
+        el.className = 'text-sm sm:text-lg font-bold text-emerald-800 bg-emerald-100 px-4 py-1 rounded-full border border-emerald-400';
+      } else if (type === 'error') {
+        el.className = 'text-sm sm:text-lg font-bold text-rose-800 bg-rose-100 px-4 py-1 rounded-full border border-rose-400';
+      } else {
+        el.className = 'text-sm sm:text-lg font-bold text-amber-900 bg-amber-100 px-4 py-1 rounded-full border border-amber-400';
+      }
+    }
+
+    function clearFeedback() {
+      const el = document.getElementById('feedback-text');
+      el.textContent = '';
+      el.className = 'text-sm sm:text-lg font-bold';
+    }
+  </script>
+</body>
+</html>
